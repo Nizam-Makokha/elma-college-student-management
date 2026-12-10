@@ -1,0 +1,139 @@
+
+<div class="student-dashboard">
+
+  <div class="dashboard-header">
+    <div>
+      <h1>My Student Dashboard</h1>
+      <p>Welcome to your student portal. Here you can view your academic information.</p>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="loading">
+      Loading your dashboard...
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (!loading && student) {
+
+    <!-- Student Profile -->
+    <section class="profile-card">
+      <div class="profile-heading">
+        <h2>My Profile</h2>
+        <span class="profile-badge">STUDENT</span>
+      </div>
+
+      <div class="profile-details">
+        <div>
+          <span>Full Name</span>
+          <strong>{{ student.name }}</strong>
+        </div>
+
+        <div>
+          <span>Admission Number</span>
+          <strong>{{ student.admission_number }}</strong>
+        </div>
+
+        <div>
+          <span>Email Address</span>
+          <strong>{{ student.email }}</strong>
+        </div>
+
+        <div>
+          <span>Age</span>
+          <strong>{{ student.age }} years</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Enrolled Courses -->
+    <section class="courses-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>My Enrolled Courses</h2>
+          <p>Courses registered under your student account.</p>
+        </div>
+
+        <span class="course-count">
+          {{ enrolledCourses.length }} Courses
+        </span>
+      </div>
+
+      @if (enrolledCourses.length === 0) {
+
+        <div class="empty-state">
+          <h3>No Enrolled Courses</h3>
+          <p>You currently have no course enrollments. Please contact the college administration for assistance.</p>
+        </div>
+
+      } @else {
+
+        <div class="course-grid">
+
+          @for (item of enrolledCourses; track item.enrollment.id) {
+
+            <article class="course-card">
+
+              <div class="course-card-header">
+                <span class="course-code">
+                  {{ item.course.code }}
+                </span>
+
+                <span
+                  class="status"
+                  [class.active]="item.enrollment.status === 'active'"
+                  [class.completed]="item.enrollment.status === 'completed'"
+                  [class.cancelled]="item.enrollment.status === 'cancelled'"
+                >
+                  {{ item.enrollment.status }}
+                </span>
+              </div>
+
+              <h3>{{ item.course.name }}</h3>
+
+              <p class="course-description">
+                {{ item.course.description }}
+              </p>
+
+              <div class="course-information">
+                <div>
+                  <span>Duration</span>
+                  <strong>{{ item.course.duration }}</strong>
+                </div>
+
+                <div>
+                  <span>Course Fee</span>
+                  <strong>
+                    KSh {{ item.course.fee | number:'1.2-2' }}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Enrollment Date</span>
+                  <strong>
+                    {{ item.enrollment.enrolled_at | date:'mediumDate' }}
+                  </strong>
+                </div>
+
+              </div>
+
+            </article>
+
+          }
+
+        </div>
+
+      }
+
+    </section>
+
+  }
+
+</div>

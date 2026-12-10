@@ -1,0 +1,215 @@
+
+<div class="enrollment-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Student Enrollments</h2>
+      <p>Manage student course registrations.</p>
+    </div>
+
+    <a routerLink="/enrollments/new" class="btn btn-primary">
+      + New Enrollment
+    </a>
+  </div>
+
+  @if (successMessage) {
+    <div class="alert alert-success">
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert alert-error">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <div class="search-section">
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      placeholder="Search by student, course, code or status..."
+      class="search-input"
+    />
+
+    <span class="record-count">
+      {{ filteredEnrollments.length }} enrollment(s)
+    </span>
+  </div>
+
+  @if (loading) {
+    <div class="loading">
+      Loading enrollments...
+    </div>
+  } @else {
+
+    @if (filteredEnrollments.length > 0) {
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student</th>
+              <th>Course</th>
+              <th>Course Code</th>
+              <th>Enrollment Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (enrollment of filteredEnrollments; track enrollment.id) {
+              <tr>
+                <td>{{ enrollment.id }}</td>
+
+                <td>{{ enrollment.student_name }}</td>
+
+                <td>{{ enrollment.course_name }}</td>
+
+                <td>{{ enrollment.course_code }}</td>
+
+                <td>
+                  {{ enrollment.enrolled_at | date:'mediumDate' }}
+                </td>
+
+                <td>
+                  <span
+                    class="status"
+                    [class.active]="enrollment.status === 'active'"
+                    [class.completed]="enrollment.status === 'completed'"
+                    [class.cancelled]="enrollment.status === 'cancelled'"
+                  >
+                    {{ enrollment.status | titlecase }}
+                  </span>
+                </td>
+
+                <td class="actions">
+
+                  <button
+                    type="button"
+                    class="btn-edit"
+                    (click)="editEnrollment(enrollment)"
+                  >
+                    Edit
+                  </button>
+
+                  @if (currentUser$ | async; as user) {
+                    @if (user.role === 'ADMIN') {
+                      <button
+                        type="button"
+                        class="btn-delete"
+                        (click)="deleteEnrollment(enrollment)"
+                      >
+                        Delete
+                      </button>
+                    }
+                  }
+
+                </td>
+              </tr>
+
+              @if (editingEnrollmentId === enrollment.id) {
+                <tr class="edit-row">
+                  <td colspan="7">
+
+                    <div class="edit-container">
+                      <h3>Edit Enrollment #{{ enrollment.id }}</h3>
+
+                      <form
+                        [formGroup]="enrollmentForm"
+                        (ngSubmit)="updateEnrollment()"
+                      >
+
+                        <div class="form-grid">
+
+                          <div class="form-group">
+                            <label>Student</label>
+
+                            <select formControlName="student">
+                              <option [ngValue]="null" disabled>
+                                Select student
+                              </option>
+
+                              @for (student of students; track student.id) {
+                                <option [ngValue]="student.id">
+                                  {{ student.name }}
+                                </option>
+                              }
+                            </select>
+                          </div>
+
+                          <div class="form-group">
+                            <label>Course</label>
+
+                            <select formControlName="course">
+                              <option [ngValue]="null" disabled>
+                                Select course
+                              </option>
+
+                              @for (course of courses; track course.id) {
+                                <option [ngValue]="course.id">
+                                  {{ course.name }}
+                                </option>
+                              }
+                            </select>
+                          </div>
+
+                          <div class="form-group">
+                            <label>Status</label>
+
+                            <select formControlName="status">
+                              <option value="active">Active</option>
+                              <option value="completed">Completed</option>
+                              <option value="cancelled">Cancelled</option>
+                            </select>
+                          </div>
+
+                        </div>
+
+                        <div class="edit-actions">
+                          <button
+                            type="submit"
+                            class="btn-save"
+                            [disabled]="submitting"
+                          >
+                            {{ submitting ? 'Saving...' : 'Save Changes' }}
+                          </button>
+
+                          <button
+                            type="button"
+                            class="btn-cancel"
+                            (click)="cancelEdit()"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+
+                      </form>
+                    </div>
+
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+    } @else {
+      <div class="empty-state">
+        <h3>No enrollments found</h3>
+        <p>
+          @if (searchTerm) {
+            Try another search term.
+          } @else {
+            No student enrollments have been registered yet.
+          }
+        </p>
+      </div>
+    }
+
+  }
+
+</div>

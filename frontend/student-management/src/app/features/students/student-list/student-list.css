@@ -1,0 +1,89 @@
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 25px;
+  gap: 15px;
+}
+
+.list-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.search-box {
+  position: relative;
+  width: 400px;
+  max-width: 100%;
+}
+
+.search-box i {
+  position: absolute;
+  left: 13px;
+  top: 14px;
+  color: #9ca3af;
+}
+
+.search-box input {
+  padding-left: 38px;
+}
+
+.student-count {
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.student-name {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 850px;
+}
+
+th, td {
+  text-align: left;
+  padding: 14px 10px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+th {
+  color: #6b7280;
+  background: #f9fafb;
+  font-size: 12px;
+}
+
+td {
+  font-size: 13px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 35px;
+  color: #6b7280;
+}
+
+@media (max-width: 600px) {
+  .list-header {
+    flex-direction: column;
+  }
+
+  .list-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+}

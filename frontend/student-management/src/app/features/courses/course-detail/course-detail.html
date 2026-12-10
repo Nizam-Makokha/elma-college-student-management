@@ -1,0 +1,115 @@
+
+<div class="course-details-container">
+
+  <div class="page-header">
+
+    <div>
+      <h2>Course Details</h2>
+      <p>View complete course information.</p>
+    </div>
+
+    <a routerLink="/courses" class="back-btn">
+      Back to Courses
+    </a>
+
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    Loading course details...
+  </div>
+
+  <div *ngIf="!loading && errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div
+    *ngIf="course && !loading"
+    class="course-card">
+
+    <div class="course-heading">
+
+      <div class="course-icon">
+        {{ course.name.charAt(0).toUpperCase() }}
+      </div>
+
+      <div>
+        <h3>{{ course.name }}</h3>
+        <span>Course Code: {{ course.code }}</span>
+      </div>
+
+    </div>
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+        <label>Course ID</label>
+        <p>{{ course.id }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Course Name</label>
+        <p>{{ course.name }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Course Code</label>
+        <p>{{ course.code }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Duration</label>
+        <p>{{ course.duration }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Course Fee</label>
+        <p>{{ course.fee | currency:'KES':'symbol':'1.2-2' }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Status</label>
+        <p>
+          {{ course.status ? 'Active' : 'Inactive' }}
+        </p>
+      </div>
+
+      <div class="detail-item full-width">
+        <label>Description</label>
+        <p>{{ course.description }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Created At</label>
+        <p>{{ course.created_at | date:'medium' }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Last Updated</label>
+        <p>{{ course.updated_at | date:'medium' }}</p>
+      </div>
+
+    </div>
+
+    <div class="action-buttons">
+
+      <a
+        [routerLink]="['/courses', course.id, 'edit']"
+        class="edit-btn">
+        Edit Course
+      </a>
+
+      <button
+        type="button"
+        class="delete-btn"
+        [disabled]="deleting"
+        (click)="deleteCourse()">
+
+        {{ deleting ? 'Deleting...' : 'Delete Course' }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,159 @@
+<div class="courses-container">
+
+  <!-- Page Header -->
+  <div class="page-header">
+
+    <div>
+      <h2>Courses Management</h2>
+      <p>Manage and monitor all registered courses.</p>
+    </div>
+
+    @if (currentUser$ | async; as user) {
+      @if ($any(user).role === 'ADMIN') {
+        <a routerLink="/courses/new" class="add-course-btn">
+          + Add New Course
+        </a>
+      }
+    } 
+
+  </div>
+
+  <!-- Course Statistics -->
+  <div class="stats-container">
+
+    <div class="stat-card">
+      <h3>{{ courses.length }}</h3>
+      <p>Total Courses</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>{{ activeCourses }}</h3>
+      <p>Active Courses</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>{{ courses.length - activeCourses }}</h3>
+      <p>Inactive Courses</p>
+    </div>
+
+  </div>
+
+  <!-- Search and Refresh -->
+  <div class="toolbar">
+
+    <input
+      type="text"
+      placeholder="Search by course name, code or description..."
+      [value]="searchTerm"
+      (input)="onSearch($event)"
+      class="search-input"
+    />
+
+    <button
+      type="button"
+      class="refresh-btn"
+      (click)="refreshCourses()"
+      [disabled]="loading">
+      Refresh
+    </button>
+
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading">
+    Loading courses...
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="!loading && errorMessage" class="error-message">
+    {{ errorMessage }}
+    <button type="button" (click)="refreshCourses()">
+      Try Again
+    </button>
+  </div>
+
+  <!-- Course Table -->
+  <div
+    *ngIf="!loading && !errorMessage"
+    class="table-container">
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Course Name</th>
+          <th>Course Code</th>
+          <th>Duration</th>
+          <th>Fee</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let course of filteredCourses">
+
+          <td>{{ course.id }}</td>
+
+          <td class="course-name">
+            {{ course.name }}
+          </td>
+
+          <td>{{ course.code }}</td>
+
+          <td>{{ course.duration }}</td>
+
+          <td>
+            {{ course.fee | currency:'KES':'symbol':'1.2-2' }}
+          </td>
+
+          <td>
+            <span
+              class="status"
+              [class.active]="course.status"
+              [class.inactive]="!course.status">
+
+              {{ course.status ? 'Active' : 'Inactive' }}
+
+            </span>
+          </td>
+
+          <td class="actions">
+
+  <a
+    [routerLink]="['/courses', course.id]"
+    class="view-btn">
+    Details
+  </a>
+
+  @if (currentUser$ | async; as user) {
+    @if ($any(user).role === 'ADMIN') {
+      <a
+        [routerLink]="['/courses', course.id, 'edit']"
+        class="edit-btn">
+        Edit
+      </a>
+    }
+  }
+
+</td>
+
+        </tr>
+
+        <tr *ngIf="filteredCourses.length === 0">
+
+          <td colspan="7" class="empty-message">
+            No courses found.
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

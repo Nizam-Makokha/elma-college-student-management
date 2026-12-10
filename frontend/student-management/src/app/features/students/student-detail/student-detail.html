@@ -1,0 +1,89 @@
+
+<div class="details-container">
+
+  <div class="page-header">
+    <div>
+      <h2>Student Details</h2>
+      <p>View complete student information.</p>
+    </div>
+
+    <a [routerLink]="backRoute" class="back-btn">
+      {{ isStudent ? 'Back to Dashboard' : 'Back to Students' }}
+    </a>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    Loading student details...
+  </div>
+
+  <div *ngIf="!loading && errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="student && !loading" class="student-card">
+
+    <div class="student-heading">
+
+      <div class="avatar">
+        {{ student.name.charAt(0).toUpperCase() }}
+      </div>
+
+      <div>
+        <h3>{{ student.name }}</h3>
+        <span>Admission No: {{ student.admission_number }}</span>
+      </div>
+
+    </div>
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+        <label>Student ID</label>
+        <p>{{ student.id }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Full Name</label>
+        <p>{{ student.name }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Admission Number</label>
+        <p>{{ student.admission_number }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Email Address</label>
+        <p>{{ student.email }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Course</label>
+        <p>{{ student.course }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Age</label>
+        <p>{{ student.age }} years</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Registration Date</label>
+        <p>{{ student.created_at | date:'medium' }}</p>
+      </div>
+
+    </div>
+
+    <div class="action-buttons" *ngIf="canEditStudent">
+
+      <a
+        [routerLink]="['/students', student.id, 'edit']"
+        class="edit-btn">
+        Edit Student
+      </a>
+
+    </div>
+
+  </div>
+
+</div>

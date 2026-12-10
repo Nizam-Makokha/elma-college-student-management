@@ -1,0 +1,159 @@
+
+<div class="app-layout">
+
+  <aside class="sidebar">
+
+    <div class="brand">
+      <i class="fas fa-graduation-cap"></i>
+      <div>
+        <h2>Elma College</h2>
+        <small>Student Management</small>
+      </div>
+    </div>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    @if (currentUser$ | async; as user) {
+      <nav>
+
+        <!-- Administrator and Staff Navigation -->
+        @if (user.role === 'ADMIN' || user.role === 'STAFF') {
+
+          <a routerLink="/" routerLinkActive="active"
+             [routerLinkActiveOptions]="{ exact: true }">
+            <i class="fas fa-chart-pie"></i>
+            Dashboard
+          </a>
+
+          <a routerLink="/students" routerLinkActive="active">
+            <i class="fas fa-users"></i>
+            Students
+          </a>
+
+          <a routerLink="/students/new" routerLinkActive="active">
+            <i class="fas fa-user-plus"></i>
+            Register Student
+          </a>
+
+          <a routerLink="/courses" routerLinkActive="active">
+            <i class="fas fa-book"></i>
+            Courses
+          </a>
+
+          <a routerLink="/enrollments/new" routerLinkActive="active">
+            <i class="fas fa-user-graduate"></i>
+            Enroll Student
+          </a>
+
+          <a routerLink="/enrollments" routerLinkActive="active">
+            <i class="fas fa-list"></i>
+            Enrollments
+          </a>
+        }
+
+
+        <!---finance administration--->
+        @if (user.role === 'ADMIN' || user.role === 'STAFF') {
+
+          <a routerLink="/finance/invoices" routerLinkActive="active">
+            <i class="fas fa-file-invoice-dollar"></i>
+            Fee Invoices
+          </a>
+
+        } 
+
+        <!---create invoice form--->
+        @if (user.role === 'ADMIN' || user.role === 'STAFF') {
+
+          <a routerLink="/finance/invoices/new" routerLinkActive="active">
+            <i class="fas fa-file-invoice"></i>
+            Create Invoice
+          </a>
+
+        }
+
+        <!---payment management--->
+        @if (user.role === 'ADMIN' || user.role === 'STAFF') {
+
+          <a routerLink="/finance/payments" routerLinkActive="active">
+            <i class="fas fa-credit-card"></i>
+            Payments
+          </a>
+
+        } 
+
+        <!-- Student Navigation -->
+        @if (user.role === 'STUDENT') {
+
+          <a routerLink="/student-dashboard" routerLinkActive="active">
+            <i class="fas fa-home"></i>
+            My Dashboard
+          </a>
+
+        }
+
+        <!-- Administrator Only -->
+        @if (user.role === 'ADMIN') {
+
+          <p class="menu-label">ADMINISTRATION</p>
+
+          <a routerLink="/accounts" routerLinkActive="active">
+            <i class="fas fa-user-shield"></i>
+            User Accounts
+          </a>
+
+        }
+
+        <!-- All Roles -->
+        <a href="#" (click)="$event.preventDefault(); logout()">
+          <i class="fas fa-sign-out-alt"></i>
+          Logout
+        </a>
+
+      </nav>
+    }
+
+    <div class="sidebar-footer">
+      <i class="fas fa-shield-alt"></i>
+      Student Management System
+    </div>
+
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+
+      <div>
+        <h3>Student Management</h3>
+        <small>Elma College Student Management System</small>
+      </div>
+
+      @if (currentUser$ | async; as user) {
+
+        <div class="admin-profile">
+          <i class="fas fa-user-circle"></i>
+
+          <span>
+            {{ user.first_name || user.username }}
+            {{ user.last_name }}
+
+            ({{ user.role === 'ADMIN'
+                ? 'Administrator'
+                : user.role === 'STAFF'
+                  ? 'Staff'
+                  : 'Student' }})
+          </span>
+        </div>
+
+      }
+
+    </header>
+
+    <section class="content-area">
+      <router-outlet></router-outlet>
+    </section>
+
+  </main>
+
+</div>

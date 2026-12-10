@@ -1,0 +1,237 @@
+
+<div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <h1>Record Payment</h1>
+      <p>Record a student's fee payment against an existing invoice.</p>
+    </div>
+
+    <a routerLink="/finance/payments" class="btn-back">
+      Back to Payments
+    </a>
+  </div>
+
+
+  @if (loading) {
+    <div class="state-message">
+      Loading outstanding invoices...
+    </div>
+  }
+
+
+  @if (errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+
+  @if (!loading && !errorMessage) {
+
+    @if (invoices.length === 0) {
+
+      <div class="empty-state">
+        <h3>No Outstanding Invoices</h3>
+        <p>There are currently no invoices with outstanding balances.</p>
+      </div>
+
+    } @else {
+
+      <div class="form-card">
+
+        <div class="form-section">
+          <h2>Invoice Information</h2>
+
+          <div class="form-group">
+            <label for="invoice">Select Invoice *</label>
+
+            <select
+              id="invoice"
+              name="invoice"
+              [(ngModel)]="selectedInvoiceId"
+              (ngModelChange)="onInvoiceChange()"
+              required>
+
+              <option [ngValue]="null">
+                -- Select an Invoice --
+              </option>
+
+              @for (invoice of invoices; track invoice.id) {
+                <option [ngValue]="invoice.id">
+                  {{ invoice.invoice_number }}
+                  - {{ invoice.student_name }}
+                  - Balance: {{ formatAmount(invoice.balance) }}
+                </option>
+              }
+
+            </select>
+          </div>
+
+
+          @if (selectedInvoice) {
+
+            <div class="invoice-summary">
+
+              <div class="summary-item">
+                <span>Invoice Number</span>
+                <strong>{{ selectedInvoice.invoice_number }}</strong>
+              </div>
+
+              <div class="summary-item">
+                <span>Student Name</span>
+                <strong>{{ selectedInvoice.student_name }}</strong>
+              </div>
+
+              <div class="summary-item">
+                <span>Admission Number</span>
+                <strong>{{ selectedInvoice.admission_number }}</strong>
+              </div>
+
+              <div class="summary-item">
+                <span>Course</span>
+                <strong>{{ selectedInvoice.course_name }}</strong>
+              </div>
+
+              <div class="summary-item">
+                <span>Invoice Amount</span>
+                <strong>{{ formatAmount(selectedInvoice.amount) }}</strong>
+              </div>
+
+              <div class="summary-item">
+                <span>Total Paid</span>
+                <strong>{{ formatAmount(selectedInvoice.total_paid) }}</strong>
+              </div>
+
+              <div class="summary-item outstanding">
+                <span>Outstanding Balance</span>
+                <strong>{{ formatAmount(selectedInvoice.balance) }}</strong>
+              </div>
+
+            </div>
+
+          }
+
+        </div>
+
+
+        <div class="form-section">
+
+          <h2>Payment Information</h2>
+
+          <form (ngSubmit)="submitPayment()" #paymentForm="ngForm">
+
+            <div class="form-group">
+
+              <label for="amount">Payment Amount (KES) *</label>
+
+              <input
+                type="number"
+                id="amount"
+                name="amount"
+                [(ngModel)]="amount"
+                min="0.01"
+                step="0.01"
+                [max]="selectedInvoice?.balance || null"
+                placeholder="Enter payment amount"
+                required>
+
+              @if (amount && amountError) {
+                <small class="field-error">
+                  {{ amountError }}
+                </small>
+              }
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="paymentMethod">Payment Method *</label>
+
+              <select
+                id="paymentMethod"
+                name="paymentMethod"
+                [(ngModel)]="paymentMethod"
+                required>
+
+                <option value="cash">Cash</option>
+                <option value="bank">Bank Transfer</option>
+                <option value="mpesa">M-Pesa</option>
+                <option value="card">Card</option>
+                <option value="other">Other</option>
+
+              </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="reference">Transaction Reference *</label>
+
+              <input
+                type="text"
+                id="reference"
+                name="transactionReference"
+                [(ngModel)]="transactionReference"
+                placeholder="Enter transaction reference"
+                required>
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="paymentDate">Payment Date *</label>
+
+              <input
+                type="date"
+                id="paymentDate"
+                name="paymentDate"
+                [(ngModel)]="paymentDate"
+                required>
+
+            </div>
+
+
+            @if (successMessage) {
+              <div class="success-message">
+                {{ successMessage }}
+              </div>
+            }
+
+
+            <div class="form-actions">
+
+              <a routerLink="/finance/payments" class="btn-cancel">
+                Cancel
+              </a>
+
+              <button
+                type="submit"
+                class="btn-submit"
+                [disabled]="
+                  submitting ||
+                  !paymentForm.valid ||
+                  !selectedInvoice ||
+                  !!amountError
+                ">
+
+                {{ submitting ? 'Recording Payment...' : 'Record Payment' }}
+
+              </button>
+
+            </div>
+
+          </form>
+
+        </div>
+
+      </div>
+
+    }
+
+  }
+
+</div>

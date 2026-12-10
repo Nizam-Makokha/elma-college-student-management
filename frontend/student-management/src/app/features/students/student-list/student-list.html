@@ -1,0 +1,87 @@
+<div class="list-header">
+  <div>
+    <h1 class="page-heading">Students</h1>
+    <p class="page-subtitle">
+      View and manage all registered students.
+    </p>
+  </div>
+
+  <a routerLink="/students/new" class="btn btn-primary">
+    <i class="fas fa-plus"></i>
+    Add Student
+  </a>
+</div>
+
+<div class="card">
+  <div class="list-toolbar">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Search students..."
+        [value]="searchTerm"
+        (input)="searchTerm = $any($event.target).value; searchStudents()"
+      />
+    </div>
+
+    <span class="student-count">
+      {{ filteredStudents.length }} students
+    </span>
+  </div>
+
+  @if (loading) {
+    <p>Loading students...</p>
+  } @else if (errorMessage) {
+    <p class="error-message">{{ errorMessage }}</p>
+  } @else {
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Student Name</th>
+            <th>Admission Number</th>
+            <th>Email</th>
+            <th>Course</th>
+            <th>Age</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (student of filteredStudents; track student.id) {
+            <tr>
+              <td>#{{ student.id }}</td>
+              <td class="student-name">{{ student.name }}</td>
+              <td>{{ student.admission_number }}</td>
+              <td>{{ student.email }}</td>
+              <td>{{ student.course }}</td>
+              <td>{{ student.age }}</td>
+              <td>
+                <a [routerLink]="['/students', student.id]" class="btn btn-secondary">
+                  View Details
+                </a>
+                <button
+                  class="btn btn-danger"
+                  type="button"
+                  (click)="deleteStudent(student.id)"
+                >
+                  <i class="fas fa-trash"></i>
+                  Delete
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty-state">
+                No students found.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

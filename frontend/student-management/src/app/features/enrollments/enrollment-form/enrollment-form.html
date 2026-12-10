@@ -1,0 +1,180 @@
+
+<div class="page-header">
+  <div>
+    <h1>Student Enrollment</h1>
+    <p>Register students for available courses.</p>
+  </div>
+
+  <a routerLink="/students" class="btn btn-secondary">
+    Back to Students
+  </a>
+</div>
+
+<div class="enrollment-card">
+
+  <div class="card-header">
+    <h2>Enrollment Form</h2>
+    <p>Complete the information below to enroll a student.</p>
+  </div>
+
+  @if (loadingData) {
+
+    <div class="message loading-message">
+      Loading students and courses...
+    </div>
+
+  } @else if (dataErrorMessage) {
+
+    <div class="message error-message">
+      {{ dataErrorMessage }}
+    </div>
+
+  } @else {
+
+    <form
+      [formGroup]="enrollmentForm"
+      (ngSubmit)="submitForm()"
+    >
+
+      <!-- Student Selection -->
+      <div class="form-group">
+
+        <label for="student">Select Student</label>
+
+        <select
+          id="student"
+          formControlName="student"
+          class="form-control"
+        >
+
+          <option [ngValue]="null" disabled>
+            Choose a registered student
+          </option>
+
+          @for (student of students; track student.id) {
+            <option [ngValue]="student.id">
+              {{ student.name }} ({{ student.admission_number }})
+            </option>
+          }
+
+        </select>
+
+        @if (
+          enrollmentForm.controls.student.touched &&
+          enrollmentForm.controls.student.invalid
+        ) {
+          <small class="field-error">
+            Please select a student.
+          </small>
+        }
+
+        @if (students.length === 0) {
+          <small class="field-error">
+            No registered students found. Register a student first.
+          </small>
+        }
+
+      </div>
+
+
+      <!-- Course Selection -->
+      <div class="form-group">
+
+        <label for="course">Select Course</label>
+
+        <select
+          id="course"
+          formControlName="course"
+          class="form-control"
+        >
+
+          <option [ngValue]="null" disabled>
+            Choose an available course
+          </option>
+
+          @for (course of courses; track course.id) {
+            <option [ngValue]="course.id">
+              {{ course.name }} ({{ course.code }})
+            </option>
+          }
+
+        </select>
+
+        @if (
+          enrollmentForm.controls.course.touched &&
+          enrollmentForm.controls.course.invalid
+        ) {
+          <small class="field-error">
+            Please select a course.
+          </small>
+        }
+
+        @if (courses.length === 0) {
+          <small class="field-error">
+            No available courses found.
+          </small>
+        }
+
+      </div>
+
+
+      <!-- Enrollment Status -->
+      <div class="form-group">
+
+        <label for="status">Enrollment Status</label>
+
+        <select
+          id="status"
+          formControlName="status"
+          class="form-control"
+        >
+
+          <option value="active">Active</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+
+        </select>
+
+      </div>
+
+
+      <!-- Error Message -->
+      @if (errorMessage) {
+        <div class="message error-message">
+          {{ errorMessage }}
+        </div>
+      }
+
+
+      <!-- Success Message -->
+      @if (successMessage) {
+        <div class="message success-message">
+          {{ successMessage }}
+        </div>
+      }
+
+
+      <!-- Submit Button -->
+      <div class="form-actions">
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="submitting || students.length === 0 || courses.length === 0"
+        >
+
+          @if (submitting) {
+            Registering...
+          } @else {
+            Enroll Student
+          }
+
+        </button>
+
+      </div>
+
+    </form>
+
+  }
+
+</div>

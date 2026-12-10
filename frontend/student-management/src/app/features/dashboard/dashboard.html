@@ -1,0 +1,290 @@
+
+<div class="dashboard-container">
+
+  <!-- Dashboard Header -->
+  <div class="dashboard-header">
+    <div>
+      <h1 class="page-heading">Dashboard Overview</h1>
+      <p class="page-subtitle">
+        Welcome back! Here's what's happening in Elma Collage.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="btn-refresh"
+        (click)="loadDashboard()"
+        [disabled]="loading">
+        <i class="fas fa-sync-alt"></i>
+        {{ loading ? 'Refreshing...' : 'Refresh' }}
+      </button>
+
+      <a routerLink="/students/new" class="btn btn-primary">
+        <i class="fas fa-plus"></i>
+        Register Student
+      </a>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="dashboard-message">
+      <i class="fas fa-spinner fa-spin"></i>
+      Loading dashboard statistics...
+    </div>
+  }
+
+  <!-- Error -->
+  @if (errorMessage) {
+    <div class="dashboard-error">
+      <i class="fas fa-exclamation-circle"></i>
+      {{ errorMessage }}
+
+      <button type="button" (click)="loadDashboard()">
+        Try Again
+      </button>
+    </div>
+  }
+
+  @if (!loading && !errorMessage) {
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-content">
+          <p>Total Students</p>
+          <h2>{{ totalStudents }}</h2>
+          <span>Registered students</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <i class="fas fa-book-open"></i>
+        </div>
+        <div class="stat-content">
+          <p>Total Courses</p>
+          <h2>{{ totalCourses }}</h2>
+          <span>{{ activeCourses }} active courses</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon orange">
+          <i class="fas fa-clipboard-list"></i>
+        </div>
+        <div class="stat-content">
+          <p>Total Enrollments</p>
+          <h2>{{ totalEnrollments }}</h2>
+          <span>All course registrations</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <i class="fas fa-user-plus"></i>
+        </div>
+        <div class="stat-content">
+          <p>Recent Registrations</p>
+          <h2>{{ recentRegistrations }}</h2>
+          <span>Last 30 days</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Enrollment Statistics -->
+    <div class="dashboard-grid">
+
+      <div class="dashboard-card enrollment-card">
+
+        <div class="section-heading">
+          <div>
+            <h3>Enrollment Overview</h3>
+            <p>Distribution of student enrollment statuses</p>
+          </div>
+          <i class="fas fa-chart-pie heading-icon"></i>
+        </div>
+
+        <div class="enrollment-summary">
+
+          <div class="summary-item">
+            <div class="summary-label">
+              <span>
+                <span class="legend-dot active-dot"></span>
+                Active
+              </span>
+              <strong>{{ activeEnrollments }}</strong>
+            </div>
+
+            <div class="progress-track">
+              <div
+                class="progress-bar active-bar"
+                [style.width.%]="activePercentage">
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-item">
+            <div class="summary-label">
+              <span>
+                <span class="legend-dot completed-dot"></span>
+                Completed
+              </span>
+              <strong>{{ completedEnrollments }}</strong>
+            </div>
+
+            <div class="progress-track">
+              <div
+                class="progress-bar completed-bar"
+                [style.width.%]="completedPercentage">
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-item">
+            <div class="summary-label">
+              <span>
+                <span class="legend-dot cancelled-dot"></span>
+                Cancelled
+              </span>
+              <strong>{{ cancelledEnrollments }}</strong>
+            </div>
+
+            <div class="progress-track">
+              <div
+                class="progress-bar cancelled-bar"
+                [style.width.%]="cancelledPercentage">
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="enrollment-total">
+          <span>Total Enrollments</span>
+          <strong>{{ totalEnrollments }}</strong>
+        </div>
+
+        <a routerLink="/enrollments" class="view-link">
+          Manage Enrollments →
+        </a>
+
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="dashboard-card">
+
+        <div class="section-heading">
+          <div>
+            <h3>Quick Actions</h3>
+            <p>Frequently used management tools</p>
+          </div>
+          <i class="fas fa-bolt heading-icon"></i>
+        </div>
+
+        <div class="quick-actions">
+
+          <a routerLink="/students/new" class="quick-action">
+            <span class="action-icon green">
+              <i class="fas fa-user-plus"></i>
+            </span>
+            <span>
+              <strong>Register Student</strong>
+              <small>Add a new student record</small>
+            </span>
+            <i class="fas fa-chevron-right"></i>
+          </a>
+
+          <a routerLink="/courses/new" class="quick-action">
+            <span class="action-icon blue">
+              <i class="fas fa-book"></i>
+            </span>
+            <span>
+              <strong>Add Course</strong>
+              <small>Create a new course</small>
+            </span>
+            <i class="fas fa-chevron-right"></i>
+          </a>
+
+          <a routerLink="/enrollments/new" class="quick-action">
+            <span class="action-icon orange">
+              <i class="fas fa-clipboard-check"></i>
+            </span>
+            <span>
+              <strong>New Enrollment</strong>
+              <small>Enroll a student in a course</small>
+            </span>
+            <i class="fas fa-chevron-right"></i>
+          </a>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Recent Students -->
+    <div class="dashboard-card recent-card">
+
+      <div class="section-heading">
+        <div>
+          <h3>Recent Students</h3>
+          <p>Latest student registrations</p>
+        </div>
+
+        <a routerLink="/students" class="view-link">
+          View All →
+        </a>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Student Name</th>
+              <th>Admission Number</th>
+              <th>Course</th>
+              <th>Email Address</th>
+              <th>Registration Date</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (student of students.slice(0, 5); track student.id) {
+              <tr>
+                <td class="student-name">
+                  {{ student.name }}
+                </td>
+
+                <td>{{ student.admission_number }}</td>
+
+                <td>{{ student.course }}</td>
+
+                <td>{{ student.email }}</td>
+
+                <td>
+                  {{ student.created_at | date:'mediumDate' }}
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty-message">
+                  No students registered yet.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  }
+
+</div>

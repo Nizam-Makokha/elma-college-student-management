@@ -1,0 +1,193 @@
+
+<div class="invoice-form-page">
+
+  <div class="page-header">
+
+    <div>
+      <h2>Create Fee Invoice</h2>
+      <p>Generate a fee invoice for an enrolled student.</p>
+    </div>
+
+    <a routerLink="/finance/invoices" class="btn-back">
+      Back to Invoices
+    </a>
+
+  </div>
+
+
+  @if (errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (successMessage) {
+    <div class="success-message">
+      {{ successMessage }}
+    </div>
+  }
+
+
+  <div class="form-card">
+
+    <form [formGroup]="invoiceForm" (ngSubmit)="submitInvoice()">
+
+      <h3>Student Enrollment</h3>
+
+      <div class="form-group">
+
+        <label for="enrollment">Select Student Enrollment *</label>
+
+        <select
+          id="enrollment"
+          formControlName="enrollment"
+          [disabled]="loadingEnrollments">
+
+          <option value="">-- Select an active enrollment --</option>
+
+          @for (enrollment of enrollments; track enrollment.id) {
+            <option [value]="enrollment.id">
+              {{ enrollment.student_name }}
+              - {{ enrollment.course_name }}
+              ({{ enrollment.course_code }})
+            </option>
+          }
+
+        </select>
+
+        @if (loadingEnrollments) {
+          <small class="helper-text">
+            Loading student enrollments...
+          </small>
+        }
+
+        @if (!loadingEnrollments && enrollments.length === 0) {
+          <small class="error-text">
+            No active enrollments are available. Register and enroll a student first.
+          </small>
+        }
+
+        @if (hasError('enrollment', 'required')) {
+          <small class="error-text">
+            Please select a student enrollment.
+          </small>
+        }
+
+      </div>
+
+
+      <h3>Invoice Information</h3>
+
+      <div class="form-group">
+
+        <label for="amount">Invoice Amount (KES) *</label>
+
+        <input
+          id="amount"
+          type="number"
+          formControlName="amount"
+          min="0.01"
+          step="0.01"
+          placeholder="Enter invoice amount">
+
+        @if (hasError('amount', 'required')) {
+          <small class="error-text">
+            Invoice amount is required.
+          </small>
+        }
+
+        @if (hasError('amount', 'min')) {
+          <small class="error-text">
+            Amount must be greater than zero.
+          </small>
+        }
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label for="description">Invoice Description *</label>
+
+        <textarea
+          id="description"
+          formControlName="description"
+          rows="4"
+          placeholder="Describe the fees being charged">
+        </textarea>
+
+        @if (hasError('description', 'required')) {
+          <small class="error-text">
+            Invoice description is required.
+          </small>
+        }
+
+      </div>
+
+
+      <div class="date-grid">
+
+        <div class="form-group">
+
+          <label for="issue_date">Issue Date *</label>
+
+          <input
+            id="issue_date"
+            type="date"
+            formControlName="issue_date">
+
+          @if (hasError('issue_date', 'required')) {
+            <small class="error-text">
+              Issue date is required.
+            </small>
+          }
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="due_date">Due Date *</label>
+
+          <input
+            id="due_date"
+            type="date"
+            formControlName="due_date">
+
+          @if (hasError('due_date', 'required')) {
+            <small class="error-text">
+              Due date is required.
+            </small>
+          }
+
+        </div>
+
+      </div>
+
+
+      <div class="form-actions">
+
+        <a routerLink="/finance/invoices" class="btn-cancel">
+          Cancel
+        </a>
+
+        <button
+          type="submit"
+          class="btn-submit"
+          [disabled]="submitting || loadingEnrollments || enrollments.length === 0">
+
+          @if (submitting) {
+            Creating Invoice...
+          } @else {
+            Create Invoice
+          }
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

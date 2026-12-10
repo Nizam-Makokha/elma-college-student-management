@@ -1,0 +1,213 @@
+
+<div class="invoice-detail-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+
+    <div>
+      <h2>Invoice Details</h2>
+      <p>View invoice information and payment history.</p>
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="btn-refresh"
+        (click)="refreshInvoice()"
+        [disabled]="loading">
+        Refresh
+      </button>
+
+      <a routerLink="/finance/invoices" class="btn-back">
+        Back to Invoices
+      </a>
+
+    </div>
+
+  </div>
+
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-message">
+    Loading invoice details...
+  </div>
+
+
+  <!-- Error -->
+  <div *ngIf="errorMessage && !loading" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+
+  <!-- Invoice Information -->
+  <div *ngIf="invoice && !loading">
+
+    <!-- Invoice Summary -->
+    <div class="invoice-card">
+
+      <div class="invoice-card-header">
+
+        <div>
+          <h3>{{ invoice.invoice_number }}</h3>
+          <span class="invoice-label">Fee Invoice</span>
+        </div>
+
+        <span
+          class="status-badge"
+          [ngClass]="'status-' + invoice.payment_status">
+
+          {{ invoice.payment_status }}
+
+        </span>
+
+      </div>
+
+
+      <!-- Student Information -->
+      <div class="section-title">
+        Student Information
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <label>Student Name</label>
+          <strong>{{ invoice.student_name }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <label>Admission Number</label>
+          <strong>{{ invoice.admission_number }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <label>Course</label>
+          <strong>{{ invoice.course_name }}</strong>
+        </div>
+
+      </div>
+
+
+      <!-- Invoice Information -->
+      <div class="section-title">
+        Invoice Information
+      </div>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <label>Invoice Date</label>
+          <strong>{{ invoice.issue_date }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <label>Due Date</label>
+          <strong>{{ invoice.due_date }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <label>Invoice Description</label>
+          <strong>{{ invoice.description || 'N/A' }}</strong>
+        </div>
+
+      </div>
+
+
+      <!-- Financial Summary -->
+      <div class="section-title">
+        Financial Summary
+      </div>
+
+      <div class="financial-grid">
+
+        <div class="financial-box invoice-total">
+          <label>Total Invoice</label>
+          <h3>
+            KSh {{ formatAmount(invoice.amount) }}
+          </h3>
+        </div>
+
+        <div class="financial-box amount-paid">
+          <label>Total Paid</label>
+          <h3>
+            KSh {{ formatAmount(invoice.total_paid) }}
+          </h3>
+        </div>
+
+        <div class="financial-box outstanding">
+          <label>Outstanding Balance</label>
+          <h3>
+            KSh {{ formatAmount(invoice.balance) }}
+          </h3>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- Payment History -->
+    <div class="payment-history">
+
+      <div class="section-title">
+        Payment History
+      </div>
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Payment Date</th>
+              <th>Amount</th>
+              <th>Payment Method</th>
+              <th>Transaction Reference</th>
+              <th>Recorded By</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let payment of payments">
+
+              <td>{{ payment.payment_date }}</td>
+
+              <td class="paid-amount">
+                KSh {{ formatAmount(payment.amount) }}
+              </td>
+
+              <td>
+                {{ formatPaymentMethod(payment.payment_method) }}
+              </td>
+
+              <td>
+                {{ payment.transaction_reference }}
+              </td>
+
+              <td>
+                {{ payment.recorded_by_name }}
+              </td>
+
+            </tr>
+
+            <tr *ngIf="payments.length === 0">
+
+              <td colspan="5" class="empty-message">
+                No payments have been recorded for this invoice.
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,141 @@
+
+<div class="invoice-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+
+    <div>
+      <h2>Fee Invoices</h2>
+      <p>Manage student fee invoices and outstanding balances.</p>
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="btn-refresh"
+        (click)="refreshInvoices()"
+        [disabled]="loading">
+
+        Refresh
+
+      </button>
+
+      <a routerLink="/finance/invoices/new" class="btn-primary">
+        + Create Invoice
+      </a>
+
+    </div>
+
+  </div>
+
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-message">
+    Loading invoices...
+  </div>
+
+
+  <!-- Error -->
+  <div *ngIf="errorMessage && !loading" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+
+  <!-- Invoice Table -->
+  <div class="table-container" *ngIf="!loading && !errorMessage">
+
+    <table>
+
+      <thead>
+
+        <tr>
+          <th>Invoice No.</th>
+          <th>Student</th>
+          <th>Admission No.</th>
+          <th>Course</th>
+          <th>Invoice Amount</th>
+          <th>Paid</th>
+          <th>Balance</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+
+      </thead>
+
+
+      <tbody>
+
+        <tr *ngFor="let invoice of invoices">
+
+          <td class="invoice-number">
+            {{ invoice.invoice_number }}
+          </td>
+
+          <td>
+            {{ invoice.student_name }}
+          </td>
+
+          <td>
+            {{ invoice.admission_number }}
+          </td>
+
+          <td>
+            {{ invoice.course_name }}
+          </td>
+
+          <td>
+            KSh {{ formatAmount(invoice.amount) }}
+          </td>
+
+          <td class="paid-amount">
+            KSh {{ formatAmount(invoice.total_paid) }}
+          </td>
+
+          <td class="balance-amount">
+            KSh {{ formatAmount(invoice.balance) }}
+          </td>
+
+          <td>
+
+            <span
+              class="status-badge"
+              [ngClass]="getStatusClass(invoice.payment_status)">
+
+              {{ invoice.payment_status }}
+
+            </span>
+
+          </td>
+
+          <td>
+
+            <a
+              [routerLink]="['/finance/invoices', invoice.id]"
+              class="btn-view">
+
+              View
+
+            </a>
+
+          </td>
+
+        </tr>
+
+
+        <!-- Empty State -->
+        <tr *ngIf="invoices.length === 0">
+
+          <td colspan="9" class="empty-message">
+            No invoices found.
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

@@ -1,0 +1,59 @@
+
+<div class="login-container">
+  <div class="login-card">
+
+    <div class="login-header">
+      <h1>Elma College Management System</h1>
+      <p>Sign in to access your account</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          placeholder="Enter your username"
+        />
+
+        @if (loginForm.controls.username.touched &&
+             loginForm.controls.username.invalid) {
+          <small>Username is required.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="Enter your password"
+        />
+
+        @if (loginForm.controls.password.touched &&
+             loginForm.controls.password.invalid) {
+          <small>Password is required.</small>
+        }
+      </div>
+
+      @if (errorMessage) {
+        <div class="error-message">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <button type="submit" [disabled]="loading">
+        {{ loading ? 'Signing in...' : 'Sign In' }}
+      </button>
+
+    </form>
+
+    <div class="login-footer">
+      <p>Authorized college users only.</p>
+    </div>
+
+  </div>
+</div>

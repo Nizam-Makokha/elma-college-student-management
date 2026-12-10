@@ -1,0 +1,54 @@
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Django database files
+db.sqlite3
+db.sqlite3-*
+db.sqlite3.backup*
+*.sqlite3
+*.sqlite3-*
+*.backup
+*.bak
+
+# Django uploaded files and generated files
+media/
+staticfiles/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python logs
+*.log
+
+# Node.js dependencies
+node_modules/
+
+# Angular generated files
+dist/
+.angular/
+.npm/
+
+# IDE settings
+.idea/
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Test and coverage files
+.coverage
+htmlcov/
+.pytest_cache/
+config/.env-settings.txt
+config/.env-settings.txt

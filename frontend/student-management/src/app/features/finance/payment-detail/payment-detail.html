@@ -1,0 +1,152 @@
+
+<div class="page-container">
+
+<div class="page-header no-print">
+  <div>
+    <h1>Payment Details</h1>
+    <p>View and print the payment receipt.</p>
+  </div>
+
+  <div class="header-actions">
+    <button
+      type="button"
+      class="btn-print"
+      (click)="printReceipt()">
+      <i class="fas fa-print"></i>
+      Print Receipt
+    </button>
+
+    <button
+      type="button"
+      class="btn-refresh"
+      (click)="refreshPayment()"
+      [disabled]="loading">
+      Refresh
+    </button>
+
+    <a routerLink="/finance/payments" class="btn-back">
+      Back to Payments
+    </a>
+  </div>
+</div>
+
+  @if (loading) {
+    <div class="state-message">
+      Loading payment details...
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (!loading && payment) {
+
+    <div class="payment-card receipt-print-area">
+      <div class="receipt-heading">
+  <h1>ELMA COLLEGE</h1>
+  <h2>PAYMENT RECEIPT</h2>
+  <p>Official Fee Payment Record</p>
+  <hr>
+    </div>
+
+      <div class="card-header">
+        <div>
+          <h2>Payment #{{ payment.id }}</h2>
+          <p>{{ payment.transaction_reference }}</p>
+        </div>
+
+        <span class="status-badge">
+          Recorded
+        </span>
+      </div>
+
+      <div class="payment-amount">
+        <span>Payment Amount</span>
+        <h2>{{ formatAmount(payment.amount) }}</h2>
+      </div>
+
+      <div class="details-section">
+        <h3>Payment Information</h3>
+
+        <div class="details-grid">
+
+          <div class="detail-item">
+            <span>Payment ID</span>
+            <strong>#{{ payment.id }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Transaction Reference</span>
+            <strong>{{ payment.transaction_reference }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Payment Method</span>
+            <strong>{{ formatPaymentMethod(payment.payment_method) }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Payment Date</span>
+            <strong>{{ payment.payment_date | date:'mediumDate' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Recorded By</span>
+            <strong>{{ payment.recorded_by_name }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Record Created</span>
+            <strong>{{ payment.created_at | date:'medium' }}</strong>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="details-section">
+        <h3>Invoice Information</h3>
+
+        <div class="details-grid">
+
+          <div class="detail-item">
+            <span>Invoice Number</span>
+            <strong>{{ payment.invoice_number }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Invoice ID</span>
+            <strong>#{{ payment.invoice }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Student Name</span>
+            <strong>{{ payment.student_name }}</strong>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="receipt-footer">
+  <p>
+    Receipt Reference:
+    <strong>{{ payment.transaction_reference }}</strong>
+  </p>
+
+  <p>
+    This receipt confirms that the payment above has been recorded
+    in the college finance system.
+  </p>
+
+  <p class="receipt-thank-you">
+    Thank you.
+  </p>
+</div>
+
+    </div>
+
+  }
+
+</div>

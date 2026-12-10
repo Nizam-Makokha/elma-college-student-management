@@ -1,0 +1,117 @@
+
+<div class="edit-container">
+
+  <div class="page-header">
+    <div>
+      <h1>Edit Student</h1>
+      <p>Update the student's information.</p>
+    </div>
+
+    <a routerLink="/students" class="back-btn">
+      Back to Students
+    </a>
+  </div>
+
+  @if (loading) {
+    <div class="loading">
+      Loading student information...
+    </div>
+  }
+
+  @if (!loading && errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (!loading) {
+    <div class="edit-card">
+
+      <h3>Student Information</h3>
+
+      @if (successMessage) {
+        <div class="success-message">
+          {{ successMessage }}
+        </div>
+      }
+
+      @if (errorMessage) {
+        <div class="error-message">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <form [formGroup]="studentForm" (ngSubmit)="submitForm()">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" formControlName="name">
+
+            @if (studentForm.controls.name.touched &&
+                 studentForm.controls.name.invalid) {
+              <small>Enter a valid name.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Admission Number</label>
+            <input type="text" formControlName="admission_number">
+
+            @if (studentForm.controls.admission_number.touched &&
+                 studentForm.controls.admission_number.invalid) {
+              <small>Admission number is required.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" formControlName="email">
+
+            @if (studentForm.controls.email.touched &&
+                 studentForm.controls.email.invalid) {
+              <small>Enter a valid email.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Course</label>
+            <input type="text" formControlName="course">
+
+            @if (studentForm.controls.course.touched &&
+                 studentForm.controls.course.invalid) {
+              <small>Course is required.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Age</label>
+            <input type="number" formControlName="age" min="1" max="120">
+
+            @if (studentForm.controls.age.touched &&
+                 studentForm.controls.age.invalid) {
+              <small>Age must be between 1 and 120.</small>
+            }
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+
+          <a [routerLink]="['/students', studentId]" class="cancel-btn">
+            Cancel
+          </a>
+
+          <button type="submit" [disabled]="submitting">
+            {{ submitting ? 'Updating...' : 'Save Changes' }}
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+  }
+
+</div>
