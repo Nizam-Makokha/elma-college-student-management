@@ -12,7 +12,10 @@ urlpatterns = [
 
     # Courses
     path('api/courses/', include('courses.urls')),
-    
+
     # Finance
     path('api/finance/', include('finance.urls')),
+
+    # Examinations
+    path('api/examinations/', include('examinations.urls')),
 ]
