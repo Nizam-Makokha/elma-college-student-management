@@ -1,4 +1,6 @@
 
+from decimal import Decimal
+
 from django.db import models
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator
@@ -7,18 +9,22 @@ from django.db.models import Q
 
 class GradingScale(models.Model):
     """
-    Defines percentage ranges and their corresponding grades.
-    Example: 80-100 = A, 70-79.99 = B.
+    Defines percentage ranges and their corresponding college grades.
+
+    Distinction: 70-100%
+    Credit: 60-69.99%
+    Pass: 50-59.99%
+    Fail: 0-49.99%
     """
 
-    grade = models.CharField(max_length=5, unique=True)
+    grade = models.CharField(max_length=20, unique=True)
 
     minimum_percentage = models.DecimalField(
         max_digits=5,
         decimal_places=2,
         validators=[
-            MinValueValidator(0),
-            MaxValueValidator(100)
+            MinValueValidator(Decimal('0.00')),
+            MaxValueValidator(Decimal('100.00')),
         ]
     )
 
@@ -26,8 +32,8 @@ class GradingScale(models.Model):
         max_digits=5,
         decimal_places=2,
         validators=[
-            MinValueValidator(0),
-            MaxValueValidator(100)
+            MinValueValidator(Decimal('0.00')),
+            MaxValueValidator(Decimal('100.00')),
         ]
     )
 
@@ -37,7 +43,9 @@ class GradingScale(models.Model):
         ordering = ['minimum_percentage']
         constraints = [
             models.CheckConstraint(
-                condition=Q(minimum_percentage__lte=models.F('maximum_percentage')),
+                condition=Q(
+                    minimum_percentage__lte=models.F('maximum_percentage')
+                ),
                 name='valid_grading_percentage_range'
             )
         ]
@@ -61,7 +69,10 @@ class GradingScale(models.Model):
             )
 
     def __str__(self):
-        return f"{self.grade}: {self.minimum_percentage}% - {self.maximum_percentage}%"
+        return (
+            f"{self.grade}: "
+            f"{self.minimum_percentage}% - {self.maximum_percentage}%"
+        )
 
 
 class Examination(models.Model):
@@ -106,13 +117,17 @@ class Examination(models.Model):
     maximum_marks = models.DecimalField(
         max_digits=7,
         decimal_places=2,
-        validators=[MinValueValidator(0.01)]
+        validators=[
+            MinValueValidator(Decimal('0.01'))
+        ]
     )
 
     pass_marks = models.DecimalField(
         max_digits=7,
         decimal_places=2,
-        validators=[MinValueValidator(0)]
+        validators=[
+            MinValueValidator(Decimal('0.00'))
+        ]
     )
 
     status = models.CharField(
@@ -172,16 +187,18 @@ class ExaminationResult(models.Model):
     marks_obtained = models.DecimalField(
         max_digits=7,
         decimal_places=2,
-        validators=[MinValueValidator(0)]
+        validators=[
+            MinValueValidator(Decimal('0.00'))
+        ]
     )
 
     percentage = models.DecimalField(
         max_digits=6,
         decimal_places=2,
-        default=0
+        default=Decimal('0.00')
     )
 
-    grade = models.CharField(max_length=5, blank=True)
+    grade = models.CharField(max_length=20, blank=True)
 
     remarks = models.CharField(max_length=255, blank=True)
 
@@ -224,24 +241,29 @@ class ExaminationResult(models.Model):
             )
 
     def calculate_grade(self):
-        percentage = self.percentage
-
         grading_scale = GradingScale.objects.filter(
-            minimum_percentage__lte=percentage,
-            maximum_percentage__gte=percentage
+            minimum_percentage__lte=self.percentage,
+            maximum_percentage__gte=self.percentage
         ).first()
 
         return grading_scale.grade if grading_scale else ''
 
     def save(self, *args, **kwargs):
         if self.examination_id and self.examination.maximum_marks:
-            self.percentage = round(
-                (self.marks_obtained / self.examination.maximum_marks) * 100,
-                2
+            self.percentage = (
+                self.marks_obtained / self.examination.maximum_marks
+            ) * Decimal('100')
+
+            self.percentage = self.percentage.quantize(
+                Decimal('0.01')
             )
+
             self.grade = self.calculate_grade()
 
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.enrollment.student.name} - {self.examination.title}"
+        return (
+            f"{self.enrollment.student.name} - "
+            f"{self.examination.title}"
+        )
