@@ -60,7 +60,7 @@
             Fee Invoices
           </a>
 
-        } 
+        }
 
         <!---create invoice form--->
         @if (user.role === 'ADMIN' || user.role === 'STAFF') {
@@ -78,6 +78,16 @@
           <a routerLink="/finance/payments" routerLinkActive="active">
             <i class="fas fa-credit-card"></i>
             Payments
+          </a>
+
+        }
+
+        <!---examination management--->
+        @if (user.role === 'ADMIN' || user.role === 'STAFF') {
+
+          <a routerLink="/examinations" routerLinkActive="active">
+            <i class="fas fa-file-alt"></i>
+            Examinations
           </a>
 
         } 

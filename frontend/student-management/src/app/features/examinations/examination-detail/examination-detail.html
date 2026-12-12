@@ -1,0 +1,283 @@
+
+<div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <h2>Examination Details</h2>
+      <p>View examination information and manage examination results.</p>
+    </div>
+
+    <a routerLink="/examinations" class="btn-secondary">
+      Back to Examinations
+    </a>
+  </div>
+
+  @if (errorMessage) {
+    <div class="error-message">{{ errorMessage }}</div>
+  }
+
+  @if (successMessage) {
+    <div class="success-message">{{ successMessage }}</div>
+  }
+
+  @if (loading) {
+    <div class="message">Loading examination details...</div>
+  } @else if (examination) {
+
+    <section class="detail-card">
+
+      <div class="detail-heading">
+        <div>
+          <h3>{{ examination.title }}</h3>
+          <p>{{ examination.course_name }}</p>
+        </div>
+
+        <span class="status-badge"
+          [ngClass]="getStatusClass(examination.status)">
+          {{ examination.status | titlecase }}
+        </span>
+      </div>
+
+      <div class="detail-grid">
+
+        <div class="detail-item">
+          <span>Examination Type</span>
+          <strong>{{ getExamTypeLabel(examination.exam_type) }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Examination Date</span>
+          <strong>{{ examination.exam_date | date:'mediumDate' }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Start Time</span>
+          <strong>{{ examination.start_time }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>End Time</span>
+          <strong>{{ examination.end_time }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Venue</span>
+          <strong>{{ examination.venue }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Maximum Marks</span>
+          <strong>{{ examination.maximum_marks }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Pass Marks</span>
+          <strong>{{ examination.pass_marks }}</strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Recorded Results</span>
+          <strong>{{ results.length }}</strong>
+        </div>
+
+      </div>
+
+      @if (canManage) {
+        <div class="management-actions">
+
+          @if (canSchedule) {
+            <button
+              type="button"
+              class="btn-primary"
+              [disabled]="updatingStatus"
+              (click)="updateStatus('scheduled')">
+              {{ updatingStatus ? 'Updating...' : 'Schedule Examination' }}
+            </button>
+          }
+
+          @if (canComplete) {
+            <button
+              type="button"
+              class="btn-primary"
+              [disabled]="updatingStatus"
+              (click)="updateStatus('completed')">
+              {{ updatingStatus ? 'Updating...' : 'Mark as Completed' }}
+            </button>
+          }
+
+          @if (canPublish) {
+            <button
+              type="button"
+              class="btn-publish"
+              [disabled]="publishing"
+              (click)="publishResults()">
+              {{ publishing ? 'Publishing...' : 'Publish Results' }}
+            </button>
+          }
+
+        </div>
+      }
+
+    </section>
+
+    @if (canRecordResults) {
+
+      <section class="detail-card result-entry">
+
+        <div class="section-heading">
+          <div>
+            <h3>Record Examination Result</h3>
+            <p>Enter marks for a student enrolled in this course.</p>
+          </div>
+        </div>
+
+        @if (resultError) {
+          <div class="error-message">{{ resultError }}</div>
+        }
+
+        @if (loadingEnrollments) {
+          <div class="message">Loading student enrollments...</div>
+        } @else {
+
+          @if (availableEnrollments.length === 0) {
+            <div class="message">
+              No eligible students are available for recording results.
+              Students must have an active or completed enrollment in this course.
+            </div>
+          } @else {
+
+            <form
+              [formGroup]="resultForm"
+              (ngSubmit)="recordResult()">
+
+              <div class="result-form-grid">
+
+                <div class="form-group">
+                  <label for="enrollment">Student *</label>
+
+                  <select id="enrollment" formControlName="enrollment">
+                    <option [ngValue]="null">Select student</option>
+
+                    @for (enrollment of availableEnrollments; track enrollment.id) {
+                      <option [ngValue]="enrollment.id">
+                        {{ enrollment.student_name }}
+                      </option>
+                    }
+                  </select>
+
+                  @if (
+                    resultForm.controls.enrollment.touched &&
+                    resultForm.controls.enrollment.invalid
+                  ) {
+                    <small class="field-error">Please select a student.</small>
+                  }
+                </div>
+
+                <div class="form-group">
+                  <label for="marks_obtained">Marks Obtained *</label>
+
+                  <input
+                    id="marks_obtained"
+                    type="number"
+                    min="0"
+                    [max]="examination.maximum_marks"
+                    step="0.01"
+                    formControlName="marks_obtained">
+
+                  <small>
+                    Maximum marks: {{ examination.maximum_marks }}
+                  </small>
+                </div>
+
+                <div class="form-group remarks-group">
+                  <label for="remarks">Remarks</label>
+
+                  <input
+                    id="remarks"
+                    type="text"
+                    maxlength="255"
+                    formControlName="remarks"
+                    placeholder="Optional remarks">
+                </div>
+
+              </div>
+
+              <div class="form-actions">
+                <button
+                  type="submit"
+                  class="btn-primary"
+                  [disabled]="submittingResult || loadingEnrollments">
+                  {{ submittingResult ? 'Recording...' : 'Record Result' }}
+                </button>
+              </div>
+
+            </form>
+          }
+        }
+
+      </section>
+    }
+
+    <section class="detail-card results-section">
+
+      <div class="section-heading">
+        <div>
+          <h3>Examination Results</h3>
+          <p>Student marks, percentages and grades.</p>
+        </div>
+
+        <span class="result-count">
+          {{ results.length }} result(s)
+        </span>
+      </div>
+
+      @if (resultError && !canRecordResults) {
+        <div class="error-message">{{ resultError }}</div>
+      }
+
+      @if (loadingResults) {
+        <div class="message">Loading examination results...</div>
+      } @else if (results.length === 0) {
+        <div class="message">
+          No examination results are available yet.
+        </div>
+      } @else {
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student</th>
+                <th>Admission Number</th>
+                <th>Marks Obtained</th>
+                <th>Percentage</th>
+                <th>Grade</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (result of results; track result.id; let i = $index) {
+                <tr>
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ result.student_name }}</td>
+                  <td>{{ result.admission_number }}</td>
+                  <td>{{ result.marks_obtained }}</td>
+                  <td>{{ result.percentage }}%</td>
+                  <td>
+                    <span class="grade-badge">{{ result.grade }}</span>
+                  </td>
+                  <td>{{ result.remarks || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+    </section>
+
+  }
+
+</div>

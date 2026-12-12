@@ -26,9 +26,14 @@ import { InvoiceDetail } from './features/finance/invoice-detail/invoice-detail'
 import { InvoiceForm } from './features/finance/invoice-form/invoice-form';
 
 //payment management - Administrator and Staff
-import { PaymentList } from './features/finance/payment-list/payment-list'; 
+import { PaymentList } from './features/finance/payment-list/payment-list';
 import { PaymentForm } from './features/finance/payment-form/payment-form';
 import { PaymentDetail } from './features/finance/payment-detail/payment-detail';
+
+// examination management - Administrator and Staff
+import { ExaminationList } from './features/examinations/examination-list/examination-list';
+import { ExaminationForm } from './features/examinations/examination-form/examination-form';
+import { ExaminationDetail } from './features/examinations/examination-detail/examination-detail';
 
 
 
@@ -165,12 +170,43 @@ export const routes: Routes = [
     data: { roles: ['ADMIN', 'STAFF'] }
   },
 
-  { 
+  {
     path: 'finance/payments/:id',
     component: PaymentDetail,
     canActivate: [authGuard],
     data: { roles: ['ADMIN', 'STAFF'] }
   },
+
+  // Examination management - Administrator and Staff
+{
+  path: 'examinations/new',
+  component: ExaminationForm,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN', 'STAFF'] }
+},
+
+{
+  path: 'examinations/:id/edit',
+  component: ExaminationForm,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN', 'STAFF'] }
+},
+
+{
+  path: 'examinations/:id',
+  component: ExaminationDetail,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN', 'STAFF', 'STUDENT'] }
+},
+
+{
+  path: 'examinations',
+  component: ExaminationList,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN', 'STAFF', 'STUDENT'] }
+},
+
+
 
   // Unknown routes
   { path: '**', redirectTo: '' }

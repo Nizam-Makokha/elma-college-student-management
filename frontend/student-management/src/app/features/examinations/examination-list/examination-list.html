@@ -1,0 +1,133 @@
+
+<div class="page-container">
+
+  <div class="page-header">
+
+    <div>
+      <h2>Examinations</h2>
+      <p>Manage college examinations and schedules.</p>
+    </div>
+
+    <a
+      routerLink="/examinations/new"
+      class="btn-primary">
+      + Create Examination
+    </a>
+
+  </div>
+
+
+  @if (loading) {
+
+    <div class="message">
+      Loading examinations...
+    </div>
+
+  } @else if (errorMessage) {
+
+    <div class="error-message">
+      {{ errorMessage }}
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="loadExaminations()">
+        Retry
+      </button>
+    </div>
+
+  } @else {
+
+    <div class="summary">
+      Total examinations: <strong>{{ examinations.length }}</strong>
+    </div>
+
+    @if (examinations.length === 0) {
+
+      <div class="empty-state">
+        <h3>No examinations found</h3>
+        <p>There are currently no examinations to display.</p>
+      </div>
+
+    } @else {
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Examination</th>
+              <th>Course</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Maximum Marks</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (exam of examinations; track exam.id) {
+
+              <tr>
+
+                <td>
+                  <strong>{{ exam.title }}</strong>
+                  <small>{{ exam.venue }}</small>
+                </td>
+
+                <td>{{ exam.course_name }}</td>
+
+                <td>{{ getExamTypeLabel(exam.exam_type) }}</td>
+
+                <td>{{ exam.exam_date | date:'mediumDate' }}</td>
+
+                <td>
+                  {{ exam.start_time }} - {{ exam.end_time }}
+                </td>
+
+                <td>{{ exam.maximum_marks }}</td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [ngClass]="getStatusClass(exam.status)">
+                    {{ exam.status | titlecase }}
+                  </span>
+                </td>
+
+                <td>
+                  <a
+                    [routerLink]="['/examinations', exam.id]"
+                    class="btn-view">
+                    View
+                  </a>
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+    <div class="page-footer">
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="loadExaminations()">
+        Refresh
+      </button>
+    </div>
+
+  }
+
+</div>
