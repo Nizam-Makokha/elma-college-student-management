@@ -3,6 +3,7 @@
 
   <aside class="sidebar">
 
+    <!-- BRAND -->
     <div class="brand">
       <i class="fas fa-graduation-cap"></i>
       <div>
@@ -14,115 +15,219 @@
     <p class="menu-label">MAIN MENU</p>
 
     @if (currentUser$ | async; as user) {
+
       <nav>
 
-        <!-- Administrator and Staff Navigation -->
+        <!-- DASHBOARD -->
         @if (user.role === 'ADMIN' || user.role === 'STAFF') {
-
-          <a routerLink="/" routerLinkActive="active"
-             [routerLinkActiveOptions]="{ exact: true }">
+          <a
+            routerLink="/"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }">
             <i class="fas fa-chart-pie"></i>
             Dashboard
           </a>
-
-          <a routerLink="/students" routerLinkActive="active">
-            <i class="fas fa-users"></i>
-            Students
-          </a>
-
-          <a routerLink="/students/new" routerLinkActive="active">
-            <i class="fas fa-user-plus"></i>
-            Register Student
-          </a>
-
-          <a routerLink="/courses" routerLinkActive="active">
-            <i class="fas fa-book"></i>
-            Courses
-          </a>
-
-          <a routerLink="/enrollments/new" routerLinkActive="active">
-            <i class="fas fa-user-graduate"></i>
-            Enroll Student
-          </a>
-
-          <a routerLink="/enrollments" routerLinkActive="active">
-            <i class="fas fa-list"></i>
-            Enrollments
-          </a>
         }
 
-
-        <!---finance administration--->
+        <!-- STUDENT MANAGEMENT -->
         @if (user.role === 'ADMIN' || user.role === 'STAFF') {
 
-          <a routerLink="/finance/invoices" routerLinkActive="active">
-            <i class="fas fa-file-invoice-dollar"></i>
-            Fee Invoices
-          </a>
+          <details class="nav-group">
+            <summary>
+              <span>
+                <i class="fas fa-users"></i>
+                Student Management
+              </span>
+              <i class="fas fa-chevron-down submenu-arrow"></i>
+            </summary>
+
+            <div class="submenu">
+
+              <a routerLink="/students" routerLinkActive="active">
+                <i class="fas fa-users"></i>
+                Students
+              </a>
+
+              <a routerLink="/students/new" routerLinkActive="active">
+                <i class="fas fa-user-plus"></i>
+                Register Student
+              </a>
+
+            </div>
+          </details>
 
         }
 
-        <!---create invoice form--->
+        <!-- ACADEMIC MANAGEMENT -->
         @if (user.role === 'ADMIN' || user.role === 'STAFF') {
 
-          <a routerLink="/finance/invoices/new" routerLinkActive="active">
-            <i class="fas fa-file-invoice"></i>
-            Create Invoice
-          </a>
+          <details class="nav-group">
+            <summary>
+              <span>
+                <i class="fas fa-graduation-cap"></i>
+                Academic Management
+              </span>
+              <i class="fas fa-chevron-down submenu-arrow"></i>
+            </summary>
+
+            <div class="submenu">
+
+              <a routerLink="/courses" routerLinkActive="active">
+                <i class="fas fa-book"></i>
+                Courses
+              </a>
+
+              <a routerLink="/enrollments/new" routerLinkActive="active">
+                <i class="fas fa-user-plus"></i>
+                Enroll Student
+              </a>
+
+              <a routerLink="/enrollments" routerLinkActive="active">
+                <i class="fas fa-list"></i>
+                Enrollments
+              </a>
+
+            </div>
+          </details>
 
         }
 
-        <!---payment management--->
+        <!-- FINANCIAL MANAGEMENT -->
         @if (user.role === 'ADMIN' || user.role === 'STAFF') {
 
-          <a routerLink="/finance/payments" routerLinkActive="active">
-            <i class="fas fa-credit-card"></i>
-            Payments
-          </a>
+          <details class="nav-group">
+            <summary>
+              <span>
+                <i class="fas fa-wallet"></i>
+                Financial Management
+              </span>
+              <i class="fas fa-chevron-down submenu-arrow"></i>
+            </summary>
+
+            <div class="submenu">
+
+              <a routerLink="/finance/invoices" routerLinkActive="active">
+                <i class="fas fa-file-invoice-dollar"></i>
+                Fee Invoices
+              </a>
+
+              <a routerLink="/finance/invoices/new" routerLinkActive="active">
+                <i class="fas fa-file-invoice"></i>
+                Create Invoice
+              </a>
+
+              <a routerLink="/finance/payments" routerLinkActive="active">
+                <i class="fas fa-credit-card"></i>
+                Payments
+              </a>
+
+            </div>
+          </details>
 
         }
 
-        <!---examination management--->
+        <!-- EXAMINATION MANAGEMENT -->
         @if (user.role === 'ADMIN' || user.role === 'STAFF') {
 
-          <a routerLink="/examinations" routerLinkActive="active">
-            <i class="fas fa-file-alt"></i>
-            Examinations
-          </a>
+          <details class="nav-group">
+            <summary>
+              <span>
+                <i class="fas fa-file-alt"></i>
+                Examination Management
+              </span>
+              <i class="fas fa-chevron-down submenu-arrow"></i>
+            </summary>
 
-        } 
+            <div class="submenu">
 
-        <!-- Student Navigation -->
+              <a routerLink="/examinations" routerLinkActive="active">
+                <i class="fas fa-file-alt"></i>
+                Examinations
+              </a>
+
+              <a routerLink="/examinations/results" routerLinkActive="active">
+                <i class="fas fa-poll"></i>
+                Examination Results
+              </a>
+
+              <a routerLink="/examinations/reports" routerLinkActive="active">
+                <i class="fas fa-chart-bar"></i>
+                Examination Reports
+              </a>
+
+            </div>
+          </details>
+
+        }
+
+        <!-- STUDENT PORTAL -->
         @if (user.role === 'STUDENT') {
 
-          <a routerLink="/student-dashboard" routerLinkActive="active">
-            <i class="fas fa-home"></i>
-            My Dashboard
-          </a>
+          <details class="nav-group" open>
+            <summary>
+              <span>
+                <i class="fas fa-user-graduate"></i>
+                Student Portal
+              </span>
+              <i class="fas fa-chevron-down submenu-arrow"></i>
+            </summary>
+
+            <div class="submenu">
+
+              <a routerLink="/student-dashboard" routerLinkActive="active">
+                <i class="fas fa-home"></i>
+                My Dashboard
+              </a>
+
+              <a routerLink="/student/examination-results" routerLinkActive="active">
+                <i class="fas fa-poll"></i>
+                My Examination Results
+              </a>
+
+            </div>
+          </details>
 
         }
 
-        <!-- Administrator Only -->
+        <!-- ADMINISTRATION -->
         @if (user.role === 'ADMIN') {
 
           <p class="menu-label">ADMINISTRATION</p>
 
-          <a routerLink="/accounts" routerLinkActive="active">
-            <i class="fas fa-user-shield"></i>
-            User Accounts
-          </a>
+          <details class="nav-group">
+            <summary>
+              <span>
+                <i class="fas fa-user-shield"></i>
+                User Management
+              </span>
+              <i class="fas fa-chevron-down submenu-arrow"></i>
+            </summary>
+
+            <div class="submenu">
+
+              <a routerLink="/accounts" routerLinkActive="active">
+                <i class="fas fa-users-cog"></i>
+                User Accounts
+              </a>
+
+            </div>
+          </details>
 
         }
 
-        <!-- All Roles -->
-        <a href="#" (click)="$event.preventDefault(); logout()">
+        <!-- LOGOUT -->
+        <a
+          href="#"
+          (click)="$event.preventDefault(); logout()">
           <i class="fas fa-sign-out-alt"></i>
           Logout
         </a>
 
       </nav>
+
     }
 
+    <!-- SIDEBAR FOOTER -->
     <div class="sidebar-footer">
       <i class="fas fa-shield-alt"></i>
       Student Management System
@@ -130,6 +235,7 @@
 
   </aside>
 
+  <!-- MAIN CONTENT -->
   <main class="main-content">
 
     <header class="topbar">

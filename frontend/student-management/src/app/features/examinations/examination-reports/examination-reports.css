@@ -1,0 +1,246 @@
+
+.page-container {
+  padding: 24px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page-header h2 {
+  margin: 0 0 6px;
+}
+
+.page-header p,
+.section-description {
+  margin: 0;
+  color: #666;
+}
+
+.filter-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.filter-container select {
+  min-width: 200px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.btn-secondary {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 5px;
+  background: #e5e7eb;
+  color: #222;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.summary-card span {
+  color: #666;
+  font-size: 14px;
+}
+
+.summary-card strong {
+  font-size: 26px;
+}
+
+.report-section {
+  margin-bottom: 30px;
+}
+
+.report-section h3 {
+  margin: 0 0 8px;
+}
+
+.section-description {
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.grade-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(140px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.grade-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 8px;
+}
+
+.grade-card strong {
+  font-size: 25px;
+}
+
+.grade-card small {
+  font-size: 13px;
+}
+
+.distinction-card {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.credit-card {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.pass-card {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.fail-card {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.table-container {
+  overflow-x: auto;
+  background: #fff;
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  min-width: 750px;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+}
+
+th {
+  background: #f5f6f8;
+  font-weight: 600;
+}
+
+.grade-badge,
+.status-badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.grade-distinction,
+.status-published {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.grade-credit,
+.status-scheduled {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.grade-pass,
+.status-draft {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.grade-fail,
+.status-cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.status-completed {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.empty-state,
+.loading {
+  padding: 30px;
+  text-align: center;
+  color: #666;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.alert {
+  padding: 12px;
+  margin-bottom: 16px;
+  border-radius: 5px;
+}
+
+.alert-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+@media (max-width: 900px) {
+  .summary-grid,
+  .grade-grid {
+    grid-template-columns: repeat(2, minmax(140px, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .page-container {
+    padding: 12px;
+  }
+
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .summary-grid,
+  .grade-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-container {
+    flex-direction: column;
+  }
+
+  .filter-container select {
+    width: 100%;
+  }
+}

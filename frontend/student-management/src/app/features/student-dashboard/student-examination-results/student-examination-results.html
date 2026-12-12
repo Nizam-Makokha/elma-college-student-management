@@ -1,0 +1,123 @@
+
+<div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <h2>My Examination Results</h2>
+      <p>View your officially published examination results.</p>
+    </div>
+
+    <button class="btn-secondary" (click)="refresh()" [disabled]="loading">
+      Refresh
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (loading) {
+    <div class="loading">
+      Loading your examination results...
+    </div>
+  }
+
+  @if (!loading && !errorMessage) {
+
+    <div class="summary-cards">
+
+      <div class="summary-card">
+        <span class="summary-label">Published Results</span>
+        <strong>{{ totalResults }}</strong>
+      </div>
+
+      <div class="summary-card">
+        <span class="summary-label">Average Percentage</span>
+        <strong>{{ averagePercentage | number:'1.2-2' }}%</strong>
+      </div>
+
+    </div>
+
+    @if (results.length > 0) {
+
+      <div class="table-container">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Examination</th>
+              <th>Course</th>
+              <th>Exam Date</th>
+              <th>Marks Obtained</th>
+              <th>Percentage</th>
+              <th>Grade</th>
+              <th>Remarks</th>
+              <th>Publication</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (result of results; track result.id) {
+
+              <tr>
+                <td>{{ result.examination_title }}</td>
+
+                <td>{{ result.course_name }}</td>
+
+                <td>
+                  {{ result.exam_date | date:'mediumDate' }}
+                </td>
+
+                <td>
+                  {{ result.marks_obtained }} /
+                  {{ result.maximum_marks }}
+                </td>
+
+                <td>
+                  {{ result.percentage }}%
+                </td>
+
+                <td>
+                  <span
+                    class="grade-badge"
+                    [ngClass]="getGradeClass(result.grade)">
+                    {{ result.grade }}
+                  </span>
+                </td>
+
+                <td>
+                  {{ result.remarks || '—' }}
+                </td>
+
+                <td>
+                  <span class="published-badge">
+                    Published
+                  </span>
+                </td>
+              </tr>
+
+            }
+
+          </tbody>
+        </table>
+
+      </div>
+
+    } @else {
+
+      <div class="empty-state">
+        <h3>No published results yet</h3>
+        <p>
+          Your examination results will appear here once the college
+          officially publishes them.
+        </p>
+      </div>
+
+    }
+
+  }
+
+</div>

@@ -1,0 +1,224 @@
+
+<div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <h2>Examination Results</h2>
+      <p>View and manage student examination results.</p>
+    </div>
+
+    <button class="btn-secondary" (click)="refresh()">
+      Refresh
+    </button>
+  </div>
+
+  @if (successMessage) {
+    <div class="alert alert-success">
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert alert-error">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <div class="filter-container">
+
+    <input
+      type="text"
+      placeholder="Search student, admission number or examination..."
+      [value]="searchTerm"
+      (input)="searchTerm = $any($event.target).value">
+
+    <select
+      [value]="selectedCourse"
+      (change)="selectedCourse = $any($event.target).value">
+
+      <option value="">All Courses</option>
+
+      @for (course of courseOptions; track course.id) {
+        <option [value]="course.id">
+          {{ course.name }}
+        </option>
+      }
+    </select>
+
+    <select
+      [value]="selectedExamination"
+      (change)="selectedExamination = $any($event.target).value">
+
+      <option value="">All Examinations</option>
+
+      @for (exam of examinations; track exam.id) {
+        <option [value]="exam.id">
+          {{ exam.title }}
+        </option>
+      }
+    </select>
+
+    <select
+      [value]="selectedPublication"
+      (change)="selectedPublication = $any($event.target).value">
+
+      <option value="all">All Results</option>
+      <option value="published">Published</option>
+      <option value="unpublished">Unpublished</option>
+    </select>
+
+  </div>
+
+  @if (loading) {
+    <div class="loading">
+      Loading examination results...
+    </div>
+  }
+
+  @if (!loading) {
+
+    <div class="results-summary">
+      Showing {{ filteredResults.length }} of {{ results.length }} results
+    </div>
+
+    @if (filteredResults.length > 0) {
+
+      <div class="table-container">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Admission No.</th>
+              <th>Course</th>
+              <th>Examination</th>
+              <th>Marks</th>
+              <th>Percentage</th>
+              <th>Grade</th>
+              <th>Publication</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (result of filteredResults; track result.id) {
+
+              <tr>
+
+                <td>{{ result.student_name }}</td>
+                <td>{{ result.admission_number }}</td>
+                <td>{{ result.course_name }}</td>
+                <td>{{ result.examination_title }}</td>
+
+                <td>
+                  @if (editingResultId === result.id) {
+
+                    <input
+                      type="number"
+                      min="0"
+                      [max]="result.maximum_marks"
+                      step="0.01"
+                      class="marks-input"
+                      [value]="editMarks"
+                      (input)="editMarks = $any($event.target).value">
+
+                  } @else {
+                    {{ result.marks_obtained }} / {{ result.maximum_marks }}
+                  }
+                </td>
+
+                <td>{{ result.percentage }}%</td>
+
+                <td>
+                  <span class="grade-badge" [ngClass]="getGradeClass(result.grade)">
+                    {{ result.grade }}
+                  </span>
+                </td>
+
+                <td>
+                  @if (result.exam_status === 'published') {
+                    <span class="status published">Published</span>
+                  } @else {
+                    <span class="status unpublished">Unpublished</span>
+                  }
+                </td>
+
+                <td class="actions">
+
+                  @if (editingResultId === result.id) {
+
+                    <textarea
+                      class="remarks-input"
+                      placeholder="Remarks"
+                      [value]="editRemarks"
+                      (input)="editRemarks = $any($event.target).value">
+                    </textarea>
+
+                    <button
+                      class="btn-primary"
+                      [disabled]="saving"
+                      (click)="saveChanges(result)">
+                      {{ saving ? 'Saving...' : 'Save' }}
+                    </button>
+
+                    <button
+                      class="btn-secondary"
+                      [disabled]="saving"
+                      (click)="cancelEditing()">
+                      Cancel
+                    </button>
+
+                  } @else {
+
+                    @if (canModify(result)) {
+
+                      <button
+                        class="btn-edit"
+                        (click)="startEditing(result)">
+                        Edit
+                      </button>
+
+                      <button
+                        class="btn-delete"
+                        [disabled]="deletingId === result.id"
+                        (click)="deleteResult(result)">
+                        {{ deletingId === result.id ? 'Deleting...' : 'Delete' }}
+                      </button>
+
+                    } @else {
+                      <span class="protected-label">
+                        Protected
+                      </span>
+                    }
+
+                    <a
+                      [routerLink]="['/examinations', result.examination]">
+                      View
+                    </a>
+
+                  }
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+        </table>
+
+      </div>
+
+    } @else {
+
+      <div class="empty-state">
+        <h3>No examination results found</h3>
+        <p>There are no results matching your search or filters.</p>
+      </div>
+
+    }
+
+  }
+
+</div>

@@ -34,7 +34,13 @@ import { PaymentDetail } from './features/finance/payment-detail/payment-detail'
 import { ExaminationList } from './features/examinations/examination-list/examination-list';
 import { ExaminationForm } from './features/examinations/examination-form/examination-form';
 import { ExaminationDetail } from './features/examinations/examination-detail/examination-detail';
+import { ExaminationResults } from './features/examinations/examination-results/examination-results';
 
+// student examination results - Student
+import { StudentExaminationResults } from './features/student-dashboard/student-examination-results/student-examination-results';
+
+// examination reports - Administrator and Staff
+import { ExaminationReports } from './features/examinations/examination-reports/examination-reports';
 
 
 
@@ -193,6 +199,20 @@ export const routes: Routes = [
 },
 
 {
+  path: 'examinations/results',
+  component: ExaminationResults,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN', 'STAFF'] }
+},
+
+{
+  path: 'examinations/reports',
+  component: ExaminationReports,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN', 'STAFF'] }
+},
+
+{
   path: 'examinations/:id',
   component: ExaminationDetail,
   canActivate: [authGuard],
@@ -206,6 +226,14 @@ export const routes: Routes = [
   data: { roles: ['ADMIN', 'STAFF', 'STUDENT'] }
 },
 
+
+  // Student examination results - Student
+  {
+    path: 'examinations/results',
+    component: StudentExaminationResults,
+    canActivate: [authGuard],
+    data: { roles: ['STUDENT'] }
+  },
 
 
   // Unknown routes

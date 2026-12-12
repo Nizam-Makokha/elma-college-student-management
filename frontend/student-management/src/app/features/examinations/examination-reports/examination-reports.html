@@ -1,0 +1,299 @@
+
+<div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <h2>Examination Reports & Analytics</h2>
+      <p>Analyse student performance across courses and examinations.</p>
+    </div>
+
+    <button
+      class="btn-secondary"
+      (click)="refresh()"
+      [disabled]="loading">
+      Refresh Reports
+    </button>
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (loading) {
+    <div class="loading">
+      Loading examination analytics...
+    </div>
+  }
+
+  @if (!loading && !errorMessage) {
+
+    <div class="filter-container">
+
+      <!-- Course Filter -->
+      <select
+        [value]="selectedCourse"
+        (change)="selectedCourse = $any($event.target).value">
+
+        <option value="">All Courses</option>
+
+        @for (course of courseOptions; track course.id) {
+          <option [value]="course.id">
+            {{ course.name }}
+          </option>
+        }
+
+      </select>
+
+      <!-- Examination Filter -->
+      <select
+        [value]="selectedExamination"
+        (change)="selectedExamination = $any($event.target).value">
+
+        <option value="">All Examinations</option>
+
+        @for (exam of examinations; track exam.id) {
+          <option [value]="exam.id">
+            {{ exam.title }} ({{ exam.course_name }})
+          </option>
+        }
+
+      </select>
+
+      <button
+        class="btn-secondary"
+        (click)="selectedCourse = ''; selectedExamination = ''">
+        Clear Filters
+      </button>
+
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+
+      <div class="summary-card">
+        <span>Total Results</span>
+        <strong>{{ totalResults }}</strong>
+      </div>
+
+      <div class="summary-card">
+        <span>Average Performance</span>
+        <strong>{{ averagePercentage | number:'1.2-2' }}%</strong>
+      </div>
+
+      <div class="summary-card">
+        <span>Pass Rate</span>
+        <strong>{{ passRate | number:'1.2-2' }}%</strong>
+      </div>
+
+      <div class="summary-card">
+        <span>Failure Rate</span>
+        <strong>{{ failureRate | number:'1.2-2' }}%</strong>
+      </div>
+
+    </div>
+
+    <!-- Grade Distribution -->
+    <section class="report-section">
+
+      <h3>Grade Distribution</h3>
+
+      <p class="section-description">
+        Distribution of recorded results according to the college grading scale.
+      </p>
+
+      <div class="grade-grid">
+
+        <div class="grade-card distinction-card">
+          <span>Distinction</span>
+          <strong>{{ getGradeCount('Distinction') }}</strong>
+          <small>{{ getGradeRate('Distinction') | number:'1.1-1' }}%</small>
+        </div>
+
+        <div class="grade-card credit-card">
+          <span>Credit</span>
+          <strong>{{ getGradeCount('Credit') }}</strong>
+          <small>{{ getGradeRate('Credit') | number:'1.1-1' }}%</small>
+        </div>
+
+        <div class="grade-card pass-card">
+          <span>Pass</span>
+          <strong>{{ getGradeCount('Pass') }}</strong>
+          <small>{{ getGradeRate('Pass') | number:'1.1-1' }}%</small>
+        </div>
+
+        <div class="grade-card fail-card">
+          <span>Fail</span>
+          <strong>{{ getGradeCount('Fail') }}</strong>
+          <small>{{ getGradeRate('Fail') | number:'1.1-1' }}%</small>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Course Performance -->
+    <section class="report-section">
+
+      <h3>Course Performance</h3>
+
+      <p class="section-description">
+        Average performance and pass rate for each course.
+      </p>
+
+      @if (coursePerformance.length > 0) {
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Results</th>
+                <th>Average Percentage</th>
+                <th>Pass Rate</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (course of coursePerformance; track course.courseId) {
+                <tr>
+                  <td>{{ course.courseName }}</td>
+                  <td>{{ course.resultCount }}</td>
+                  <td>{{ course.averagePercentage | number:'1.2-2' }}%</td>
+                  <td>{{ course.passRate | number:'1.2-2' }}%</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+      } @else {
+        <div class="empty-state">
+          No course performance data available.
+        </div>
+      }
+
+    </section>
+
+    <!-- Examination Performance -->
+    <section class="report-section">
+
+      <h3>Examination Performance</h3>
+
+      <p class="section-description">
+        Performance comparison across individual examinations.
+      </p>
+
+      @if (examinationPerformance.length > 0) {
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Examination</th>
+                <th>Course</th>
+                <th>Status</th>
+                <th>Results</th>
+                <th>Average</th>
+                <th>Pass Rate</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (exam of examinationPerformance; track exam.examinationId) {
+                <tr>
+                  <td>{{ exam.title }}</td>
+                  <td>{{ exam.courseName }}</td>
+                  <td>
+                    <span
+                      class="status-badge"
+                      [ngClass]="'status-' + exam.status">
+                      {{ exam.status | titlecase }}
+                    </span>
+                  </td>
+                  <td>{{ exam.resultCount }}</td>
+                  <td>{{ exam.averagePercentage | number:'1.2-2' }}%</td>
+                  <td>{{ exam.passRate | number:'1.2-2' }}%</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+      } @else {
+        <div class="empty-state">
+          No examination performance data available.
+        </div>
+      }
+
+    </section>
+
+    <!-- Detailed Student Performance -->
+    <section class="report-section">
+
+      <h3>Detailed Student Performance</h3>
+
+      <p class="section-description">
+        Individual student results included in the selected report.
+      </p>
+
+      @if (filteredResults.length > 0) {
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Admission No.</th>
+                <th>Course</th>
+                <th>Examination</th>
+                <th>Marks</th>
+                <th>Percentage</th>
+                <th>Grade</th>
+                <th>Publication</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (result of filteredResults; track result.id) {
+                <tr>
+                  <td>{{ result.student_name }}</td>
+                  <td>{{ result.admission_number }}</td>
+                  <td>{{ result.course_name }}</td>
+                  <td>{{ result.examination_title }}</td>
+                  <td>
+                    {{ result.marks_obtained }} / {{ result.maximum_marks }}
+                  </td>
+                  <td>{{ result.percentage }}%</td>
+                  <td>
+                    <span
+                      class="grade-badge"
+                      [ngClass]="getGradeClass(result.grade)">
+                      {{ result.grade }}
+                    </span>
+                  </td>
+                  <td>
+                    <span
+                      class="status-badge"
+                      [ngClass]="'status-' + result.exam_status">
+                      {{ result.exam_status | titlecase }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+      } @else {
+        <div class="empty-state">
+          No student results match the selected filters.
+        </div>
+      }
+
+    </section>
+
+  }
+
+</div>
