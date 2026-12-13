@@ -1,8 +1,17 @@
 
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectorRef
+} from '@angular/core';
 
-import { forkJoin, map, finalize } from 'rxjs';
+import {
+  forkJoin,
+  finalize,
+  timeout
+} from 'rxjs';
 
 import { ExaminationService } from '../../../core/services/examination';
 
@@ -10,7 +19,6 @@ import {
   Examination,
   ExaminationResult
 } from '../../../core/services/models/examination.model';
-
 
 interface ReportResult extends ExaminationResult {
   course: number;
@@ -47,6 +55,7 @@ interface ExaminationPerformance {
 export class ExaminationReports implements OnInit {
 
   private examinationService = inject(ExaminationService);
+  private cdr = inject(ChangeDetectorRef);
 
   examinations: Examination[] = [];
   results: ReportResult[] = [];
@@ -61,124 +70,155 @@ export class ExaminationReports implements OnInit {
     this.loadReports();
   }
 
-
   // =====================================================
   // NORMALISE API RESPONSES
-  // Supports normal arrays and DRF paginated responses.
   // =====================================================
 
-  private extractList<T>(response: unknown): T[] {
+  private extractArray<T>(
+    response: unknown,
+    label: string
+  ): T[] {
 
     if (Array.isArray(response)) {
       return response as T[];
     }
 
     if (
-      response &&
+      response !== null &&
       typeof response === 'object' &&
-      Array.isArray((response as { results?: unknown }).results)
+      'results' in response
     ) {
-      return (response as { results: T[] }).results;
+      const data = (response as {
+        results: unknown;
+      }).results;
+
+      if (Array.isArray(data)) {
+        return data as T[];
+      }
     }
 
-    throw new Error('Unexpected response format received from the server.');
+    throw new Error(
+      `Unexpected ${label} response format.`
+    );
   }
 
+  // =====================================================
+  // LOAD REPORTS
+  // =====================================================
 
+  loadReports(): void {
 
-loadReports(): void {
-  this.loading = true;
-  this.errorMessage = '';
+    this.loading = true;
+    this.errorMessage = '';
 
-  forkJoin({
-    examinations: this.examinationService.getExaminations(),
-    results: this.examinationService.getResults()
-  }).subscribe({
+    this.examinations = [];
+    this.results = [];
 
-    next: ({ examinations, results }) => {
+    this.cdr.detectChanges();
 
-      try {
-        // Support both normal arrays and paginated DRF responses.
-        const examinationList =
-          this.extractArray<Examination>(examinations, 'Examinations');
+    forkJoin({
+      examinations: this.examinationService.getExaminations(),
+      results: this.examinationService.getResults()
+    })
+    .pipe(
+      timeout({ first: 15000 }),
+      finalize(() => {
+        this.loading = false;
+        this.cdr.detectChanges();
+      })
+    )
+    .subscribe({
 
-        const resultList =
-          this.extractArray<ExaminationResult>(results, 'Results');
+      next: ({ examinations, results }) => {
 
-        this.examinations = examinationList;
+        try {
 
-        const examinationMap = new Map<number, Examination>(
-          examinationList.map(exam => [exam.id, exam])
+          const examinationList =
+            this.extractArray<Examination>(
+              examinations,
+              'Examinations'
+            );
+
+          const resultList =
+            this.extractArray<ExaminationResult>(
+              results,
+              'Results'
+            );
+
+          this.examinations = examinationList;
+
+          const examinationMap =
+            new Map<number, Examination>();
+
+          examinationList.forEach(exam => {
+            examinationMap.set(Number(exam.id), exam);
+          });
+
+          this.results = resultList.flatMap(result => {
+
+            const exam = examinationMap.get(
+              Number(result.examination)
+            );
+
+            if (!exam) {
+              return [];
+            }
+
+            return [{
+              ...result,
+              course: Number(exam.course),
+              course_name: exam.course_name,
+              exam_status: exam.status,
+              maximum_marks: exam.maximum_marks
+            }];
+
+          });
+
+          console.log(
+            'Examinations loaded:',
+            this.examinations
+          );
+
+          console.log(
+            'Examination results loaded:',
+            this.results
+          );
+
+        } catch (error) {
+
+          console.error(
+            'Report processing error:',
+            error
+          );
+
+          this.errorMessage = error instanceof Error
+            ? error.message
+            : 'Unable to process examination reports.';
+
+          this.examinations = [];
+          this.results = [];
+
+        }
+
+        this.cdr.detectChanges();
+      },
+
+      error: error => {
+
+        console.error(
+          'Examination reports loading error:',
+          error
         );
 
-        this.results = resultList.flatMap(result => {
+        this.errorMessage =
+          error.message ||
+          'Unable to load examination reports. Please try again.';
 
-          const exam = examinationMap.get(result.examination);
-
-          if (!exam) {
-            return [];
-          }
-
-          return [{
-            ...result,
-            course: exam.course,
-            course_name: exam.course_name,
-            exam_status: exam.status,
-            maximum_marks: exam.maximum_marks
-          }];
-        });
-
-        console.log('Examinations loaded:', this.examinations.length);
-        console.log('Results loaded:', this.results.length);
-
-      } catch (error) {
-
-        console.error('Report processing error:', error);
-
-        this.errorMessage = error instanceof Error
-          ? error.message
-          : 'Failed to process examination reports.';
-
-      } finally {
-        this.loading = false;
+        this.cdr.detectChanges();
       }
-    },
 
-    error: error => {
-
-      console.error('Report loading error:', error);
-
-      this.errorMessage =
-        error.message ||
-        'Failed to load examination reports.';
-
-      this.loading = false;
-    }
-  });
-}
-
-// Handles both ordinary arrays and Django REST Framework pagination.
-private extractArray<T>(response: unknown, label: string): T[] {
-
-  if (Array.isArray(response)) {
-    return response as T[];
+    });
   }
-
-  if (
-    response !== null &&
-    typeof response === 'object' &&
-    'results' in response &&
-    Array.isArray((response as { results: unknown }).results)
-  ) {
-    return (response as { results: T[] }).results;
-  }
-
-  throw new Error(
-    `Unexpected ${label} API response format. Check the backend response.`
-  );
-}
-
-
 
   // =====================================================
   // FILTERED RESULTS
@@ -197,11 +237,8 @@ private extractArray<T>(response: unknown, label: string): T[] {
         result.examination === Number(this.selectedExamination);
 
       return matchesCourse && matchesExamination;
-
     });
-
   }
-
 
   // =====================================================
   // SUMMARY STATISTICS
@@ -210,7 +247,6 @@ private extractArray<T>(response: unknown, label: string): T[] {
   get totalResults(): number {
     return this.filteredResults.length;
   }
-
 
   get averagePercentage(): number {
 
@@ -224,67 +260,48 @@ private extractArray<T>(response: unknown, label: string): T[] {
     );
 
     return total / this.totalResults;
-
   }
-
 
   get passCount(): number {
-
     return this.filteredResults.filter(
-      result => result.grade.toLowerCase() !== 'fail'
+      result => result.grade?.toLowerCase() !== 'fail'
     ).length;
-
   }
-
 
   get failCount(): number {
-
     return this.filteredResults.filter(
-      result => result.grade.toLowerCase() === 'fail'
+      result => result.grade?.toLowerCase() === 'fail'
     ).length;
-
   }
 
-
   get passRate(): number {
-
     return this.totalResults
       ? (this.passCount / this.totalResults) * 100
       : 0;
-
   }
 
-
   get failureRate(): number {
-
     return this.totalResults
       ? (this.failCount / this.totalResults) * 100
       : 0;
-
   }
-
 
   // =====================================================
   // GRADE DISTRIBUTION
   // =====================================================
 
   getGradeCount(grade: string): number {
-
     return this.filteredResults.filter(
-      result => result.grade.toLowerCase() === grade.toLowerCase()
+      result =>
+        result.grade?.toLowerCase() === grade.toLowerCase()
     ).length;
-
   }
 
-
   getGradeRate(grade: string): number {
-
     return this.totalResults
       ? (this.getGradeCount(grade) / this.totalResults) * 100
       : 0;
-
   }
-
 
   // =====================================================
   // COURSE PERFORMANCE
@@ -301,20 +318,20 @@ private extractArray<T>(response: unknown, label: string): T[] {
       current.push(result);
 
       groups.set(result.course, current);
-
     });
 
-
     return Array.from(groups.entries())
+
       .map(([courseId, records]) => {
 
         const average = records.reduce(
-          (sum, result) => sum + Number(result.percentage),
+          (sum, result) =>
+            sum + Number(result.percentage),
           0
         ) / records.length;
 
         const passed = records.filter(
-          result => result.grade.toLowerCase() !== 'fail'
+          result => result.grade?.toLowerCase() !== 'fail'
         ).length;
 
         return {
@@ -326,10 +343,12 @@ private extractArray<T>(response: unknown, label: string): T[] {
         };
 
       })
-      .sort((a, b) => b.averagePercentage - a.averagePercentage);
 
+      .sort(
+        (a, b) =>
+          b.averagePercentage - a.averagePercentage
+      );
   }
-
 
   // =====================================================
   // EXAMINATION PERFORMANCE
@@ -341,29 +360,30 @@ private extractArray<T>(response: unknown, label: string): T[] {
 
     this.filteredResults.forEach(result => {
 
-      const current = groups.get(result.examination) || [];
+      const current =
+        groups.get(result.examination) || [];
 
       current.push(result);
 
       groups.set(result.examination, current);
-
     });
 
-
     return Array.from(groups.entries())
+
       .map(([examinationId, records]) => {
 
         const exam = this.examinations.find(
-          item => item.id === examinationId
+          item => Number(item.id) === Number(examinationId)
         );
 
         const average = records.reduce(
-          (sum, result) => sum + Number(result.percentage),
+          (sum, result) =>
+            sum + Number(result.percentage),
           0
         ) / records.length;
 
         const passed = records.filter(
-          result => result.grade.toLowerCase() !== 'fail'
+          result => result.grade?.toLowerCase() !== 'fail'
         ).length;
 
         return {
@@ -377,10 +397,12 @@ private extractArray<T>(response: unknown, label: string): T[] {
         };
 
       })
-      .sort((a, b) => b.averagePercentage - a.averagePercentage);
 
+      .sort(
+        (a, b) =>
+          b.averagePercentage - a.averagePercentage
+      );
   }
-
 
   // =====================================================
   // COURSE FILTER OPTIONS
@@ -391,16 +413,21 @@ private extractArray<T>(response: unknown, label: string): T[] {
     const courses = new Map<number, string>();
 
     this.examinations.forEach(exam => {
-      courses.set(exam.course, exam.course_name);
+
+      courses.set(
+        Number(exam.course),
+        exam.course_name
+      );
+
     });
 
-    return Array.from(courses.entries()).map(([id, name]) => ({
-      id,
-      name
-    }));
-
+    return Array.from(courses.entries()).map(
+      ([id, name]) => ({
+        id,
+        name
+      })
+    );
   }
-
 
   // =====================================================
   // GRADE CSS CLASSES
@@ -408,7 +435,7 @@ private extractArray<T>(response: unknown, label: string): T[] {
 
   getGradeClass(grade: string): string {
 
-    switch (grade.toLowerCase()) {
+    switch (grade?.toLowerCase()) {
 
       case 'distinction':
         return 'grade-distinction';
@@ -424,18 +451,18 @@ private extractArray<T>(response: unknown, label: string): T[] {
 
       default:
         return '';
-
     }
-
   }
-
 
   // =====================================================
   // REFRESH REPORTS
   // =====================================================
 
   refresh(): void {
+
+    this.selectedCourse = '';
+    this.selectedExamination = '';
+
     this.loadReports();
   }
-
 }

@@ -6,8 +6,16 @@ import {
   HttpErrorResponse
 } from '@angular/common/http';
 
-import { Observable, throwError, TimeoutError } from 'rxjs';
-import { catchError, timeout } from 'rxjs/operators';
+import {
+  Observable,
+  throwError,
+  TimeoutError
+} from 'rxjs';
+
+import {
+  catchError,
+  timeout
+} from 'rxjs/operators';
 
 import {
   Examination,
@@ -20,6 +28,7 @@ import {
   ExaminationPublishResponse,
   ExaminationStatusResponse
 } from './models/examination.model';
+
 
 @Injectable({
   providedIn: 'root'
@@ -139,7 +148,7 @@ export class ExaminationService {
 
 
   // =====================================================
-  // PUBLISH RESULTS
+  // PUBLISH EXAMINATION RESULTS
   // =====================================================
 
   publishExamination(
@@ -289,12 +298,12 @@ export class ExaminationService {
 
 
   // =====================================================
-  // ERROR HANDLING
+  // CENTRALIZED ERROR HANDLING
   // =====================================================
 
   private handleError(
     error: HttpErrorResponse | TimeoutError
-  ) {
+  ): Observable<never> {
 
     console.error('Examination API Error:', error);
 
@@ -319,8 +328,10 @@ export class ExaminationService {
         message = error.message;
 
       }
+
     }
 
     return throwError(() => new Error(message));
   }
+
 }

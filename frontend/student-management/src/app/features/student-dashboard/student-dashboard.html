@@ -4,9 +4,19 @@
   <div class="dashboard-header">
     <div>
       <h1>My Student Dashboard</h1>
-      <p>Welcome to your student portal. Here you can view your academic information.</p>
+      <p>Welcome to your Elma College student portal.</p>
     </div>
+
+    <button
+      class="refresh-button"
+      (click)="refresh()"
+      [disabled]="loading">
+
+      {{ loading ? 'Refreshing...' : 'Refresh Dashboard' }}
+
+    </button>
   </div>
+
 
   @if (loading) {
     <div class="loading">
@@ -14,22 +24,31 @@
     </div>
   }
 
+
   @if (errorMessage) {
     <div class="error-message">
       {{ errorMessage }}
     </div>
   }
 
+
   @if (!loading && student) {
 
-    <!-- Student Profile -->
+    <!-- PROFILE -->
     <section class="profile-card">
+
       <div class="profile-heading">
-        <h2>My Profile</h2>
+        <div>
+          <span class="eyebrow">STUDENT PORTAL</span>
+          <h2>Welcome, {{ student.name }}</h2>
+          <p>Here is an overview of your academic progress.</p>
+        </div>
+
         <span class="profile-badge">STUDENT</span>
       </div>
 
       <div class="profile-details">
+
         <div>
           <span>Full Name</span>
           <strong>{{ student.name }}</strong>
@@ -49,11 +68,111 @@
           <span>Age</span>
           <strong>{{ student.age }} years</strong>
         </div>
+
       </div>
+
     </section>
 
-    <!-- Enrolled Courses -->
-    <section class="courses-section">
+
+    <!-- ACADEMIC SUMMARY -->
+    <section class="summary-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>Academic Overview</h2>
+          <p>A quick summary of your academic activities.</p>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+
+        <article class="summary-card">
+          <div class="summary-icon courses-icon">C</div>
+          <div>
+            <span>Total Courses</span>
+            <strong>{{ totalCourses }}</strong>
+            <small>Registered courses</small>
+          </div>
+        </article>
+
+        <article class="summary-card">
+          <div class="summary-icon active-icon">A</div>
+          <div>
+            <span>Active Courses</span>
+            <strong>{{ activeCourses }}</strong>
+            <small>Currently undertaking</small>
+          </div>
+        </article>
+
+        <article class="summary-card">
+          <div class="summary-icon completed-icon">✓</div>
+          <div>
+            <span>Completed Courses</span>
+            <strong>{{ completedCourses }}</strong>
+            <small>Successfully completed</small>
+          </div>
+        </article>
+
+        <article class="summary-card">
+          <div class="summary-icon results-icon">%</div>
+          <div>
+            <span>Exam Average</span>
+            <strong>{{ examinationAverage | number:'1.1-2' }}%</strong>
+            <small>Based on recent published results</small>
+          </div>
+        </article>
+
+      </div>
+
+    </section>
+
+
+    <!-- FINANCE SUMMARY -->
+    <section class="summary-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>Financial Overview</h2>
+          <p>Your tuition fee and payment summary.</p>
+        </div>
+      </div>
+
+      <div class="summary-grid finance-grid">
+
+        <article class="summary-card">
+          <div class="summary-icon fees-icon">K</div>
+          <div>
+            <span>Total Invoiced</span>
+            <strong>KSh {{ totalFees | number:'1.2-2' }}</strong>
+            <small>Excluding cancelled invoices</small>
+          </div>
+        </article>
+
+        <article class="summary-card">
+          <div class="summary-icon paid-icon">✓</div>
+          <div>
+            <span>Total Paid</span>
+            <strong>KSh {{ totalPaid | number:'1.2-2' }}</strong>
+            <small>Payments received</small>
+          </div>
+        </article>
+
+        <article class="summary-card">
+          <div class="summary-icon balance-icon">!</div>
+          <div>
+            <span>Outstanding Balance</span>
+            <strong>KSh {{ outstandingBalance | number:'1.2-2' }}</strong>
+            <small>Amount remaining</small>
+          </div>
+        </article>
+
+      </div>
+
+    </section>
+
+
+    <!-- COURSES -->
+    <section class="content-section">
 
       <div class="section-heading">
         <div>
@@ -61,16 +180,20 @@
           <p>Courses registered under your student account.</p>
         </div>
 
-        <span class="course-count">
+        <span class="section-count">
           {{ enrolledCourses.length }} Courses
         </span>
       </div>
+
 
       @if (enrolledCourses.length === 0) {
 
         <div class="empty-state">
           <h3>No Enrolled Courses</h3>
-          <p>You currently have no course enrollments. Please contact the college administration for assistance.</p>
+          <p>
+            You currently have no course enrollments.
+            Please contact the college administration for assistance.
+          </p>
         </div>
 
       } @else {
@@ -82,6 +205,7 @@
             <article class="course-card">
 
               <div class="course-card-header">
+
                 <span class="course-code">
                   {{ item.course.code }}
                 </span>
@@ -90,19 +214,22 @@
                   class="status"
                   [class.active]="item.enrollment.status === 'active'"
                   [class.completed]="item.enrollment.status === 'completed'"
-                  [class.cancelled]="item.enrollment.status === 'cancelled'"
-                >
+                  [class.cancelled]="item.enrollment.status === 'cancelled'">
+
                   {{ item.enrollment.status }}
+
                 </span>
+
               </div>
 
               <h3>{{ item.course.name }}</h3>
 
               <p class="course-description">
-                {{ item.course.description }}
+                {{ item.course.description || 'No course description available.' }}
               </p>
 
               <div class="course-information">
+
                 <div>
                   <span>Duration</span>
                   <strong>{{ item.course.duration }}</strong>
@@ -127,6 +254,193 @@
             </article>
 
           }
+
+        </div>
+
+      }
+
+    </section>
+
+
+    <!-- UPCOMING EXAMINATIONS -->
+    <section class="content-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>Upcoming Examinations</h2>
+          <p>Keep track of your scheduled examinations.</p>
+        </div>
+      </div>
+
+      @if (upcomingExaminations.length === 0) {
+
+        <div class="empty-state">
+          <h3>No Upcoming Examinations</h3>
+          <p>There are currently no scheduled examinations for your courses.</p>
+        </div>
+
+      } @else {
+
+        <div class="table-wrapper">
+
+          <table>
+            <thead>
+              <tr>
+                <th>Examination</th>
+                <th>Course</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Venue</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (exam of upcomingExaminations; track exam.id) {
+                <tr>
+                  <td>
+                    <strong>{{ exam.title }}</strong>
+                    <small>{{ exam.exam_type | titlecase }}</small>
+                  </td>
+
+                  <td>{{ exam.course_name }}</td>
+
+                  <td>{{ exam.exam_date | date:'mediumDate' }}</td>
+
+                  <td>{{ exam.start_time }} - {{ exam.end_time }}</td>
+
+                  <td>{{ exam.venue }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+        </div>
+
+      }
+
+    </section>
+
+
+    <!-- RECENT RESULTS -->
+    <section class="content-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>Recent Examination Results</h2>
+          <p>Your latest published examination results.</p>
+        </div>
+
+        <a routerLink="/student/examination-results" class="section-link">
+          View All Results
+        </a>
+      </div>
+
+      @if (recentResults.length === 0) {
+
+        <div class="empty-state">
+          <h3>No Published Results</h3>
+          <p>Your examination results will appear here once released by the college.</p>
+        </div>
+
+      } @else {
+
+        <div class="table-wrapper">
+
+          <table>
+            <thead>
+              <tr>
+                <th>Examination</th>
+                <th>Course</th>
+                <th>Marks</th>
+                <th>Percentage</th>
+                <th>Grade</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (result of recentResults; track result.id) {
+                <tr>
+                  <td>{{ result.examination_title }}</td>
+
+                  <td>{{ result.exam?.course_name || '—' }}</td>
+
+                  <td>
+                    {{ result.marks_obtained }}
+                    /
+                    {{ result.exam?.maximum_marks }}
+                  </td>
+
+                  <td>{{ result.percentage }}%</td>
+
+                  <td>
+                    <span class="grade-badge">
+                      {{ result.grade }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+        </div>
+
+      }
+
+    </section>
+
+
+    <!-- RECENT PAYMENTS -->
+    <section class="content-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>Recent Payments</h2>
+          <p>Your latest recorded fee payments.</p>
+        </div>
+      </div>
+
+      @if (recentPayments.length === 0) {
+
+        <div class="empty-state">
+          <h3>No Payment Records</h3>
+          <p>Your payment history will appear here when payments are recorded.</p>
+        </div>
+
+      } @else {
+
+        <div class="table-wrapper">
+
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Transaction Reference</th>
+                <th>Payment Date</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (payment of recentPayments; track payment.id) {
+                <tr>
+                  <td>{{ payment.invoice_number }}</td>
+
+                  <td>
+                    <strong>
+                      KSh {{ payment.amount | number:'1.2-2' }}
+                    </strong>
+                  </td>
+
+                  <td>{{ payment.payment_method | uppercase }}</td>
+
+                  <td>{{ payment.transaction_reference || '—' }}</td>
+
+                  <td>{{ payment.payment_date | date:'mediumDate' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
 
         </div>
 
