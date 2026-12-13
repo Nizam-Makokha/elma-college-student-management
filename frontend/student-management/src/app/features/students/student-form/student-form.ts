@@ -1,3 +1,4 @@
+
 import { Component, inject } from '@angular/core';
 import {
   FormBuilder,
@@ -5,7 +6,7 @@ import {
   Validators
 } from '@angular/forms';
 
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { StudentService } from '../../../core/services/student';
 
 @Component({
@@ -19,18 +20,44 @@ export class StudentForm {
 
   private fb = inject(FormBuilder);
   private studentService = inject(StudentService);
-  private router = inject(Router);
 
   submitting = false;
   errorMessage = '';
   successMessage = '';
 
+  registrationCredentials: {
+    studentName: string;
+    username: string;
+    temporaryPassword: string;
+    mustChangePassword: boolean;
+  } | null = null;
+
   studentForm = this.fb.nonNullable.group({
-    name: ['', [Validators.required, Validators.maxLength(100)]],
-    admission_number: ['', [Validators.required, Validators.maxLength(20)]],
-    email: ['', [Validators.required, Validators.email]],
-    course: ['', [Validators.required, Validators.maxLength(100)]],
-    age: [18, [Validators.required, Validators.min(1), Validators.max(120)]]
+    name: ['', [
+      Validators.required,
+      Validators.maxLength(100)
+    ]],
+
+    admission_number: ['', [
+      Validators.required,
+      Validators.maxLength(20)
+    ]],
+
+    email: ['', [
+      Validators.required,
+      Validators.email
+    ]],
+
+    course: ['', [
+      Validators.required,
+      Validators.maxLength(100)
+    ]],
+
+    age: [18, [
+      Validators.required,
+      Validators.min(1),
+      Validators.max(120)
+    ]]
   });
 
   submitForm(): void {
@@ -42,26 +69,40 @@ export class StudentForm {
 
     this.submitting = true;
     this.errorMessage = '';
+    this.successMessage = '';
+    this.registrationCredentials = null;
 
-    this.studentService.createStudent(this.studentForm.getRawValue())
-      .subscribe({
+    this.studentService.createStudent(
+      this.studentForm.getRawValue()
+    ).subscribe({
 
-        next: (response) => {
-          this.successMessage =
-            `Student ${response.name} registered successfully!`;
+      next: (response) => {
 
-          this.submitting = false;
+        this.successMessage = response.message;
 
-          setTimeout(() => {
-            this.router.navigate(['/students']);
-          }, 1000);
-        },
+        this.registrationCredentials = {
+          studentName: response.student.name,
+          username: response.username,
+          temporaryPassword: response.temporary_password,
+          mustChangePassword: response.must_change_password
+        };
 
-        error: (error) => {
-          this.errorMessage = error.message;
-          this.submitting = false;
-        }
+        this.submitting = false;
 
-      });
+        this.studentForm.reset({
+          name: '',
+          admission_number: '',
+          email: '',
+          course: '',
+          age: 18
+        });
+      },
+
+      error: (error: Error) => {
+
+        this.errorMessage = error.message;
+        this.submitting = false;
+      }
+    });
   }
 }

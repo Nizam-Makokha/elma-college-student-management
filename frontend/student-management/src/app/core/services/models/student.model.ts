@@ -16,3 +16,11 @@ export interface StudentCreate {
   course: string;
   age: number;
 }
+
+export interface StudentRegistrationResponse {
+  message: string;
+  student: Student;
+  username: string;
+  temporary_password: string;
+  must_change_password: boolean;
+}
