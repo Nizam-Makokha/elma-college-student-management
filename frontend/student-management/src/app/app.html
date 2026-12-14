@@ -133,7 +133,7 @@
             <summary>
               <span>
                 <i class="fas fa-file-alt"></i>
-                Examination Management
+                Exams Management
               </span>
               <i class="fas fa-chevron-down submenu-arrow"></i>
             </summary>
@@ -160,6 +160,30 @@
 
         }
 
+        <details class="nav-group">
+          <summary>
+            <span>
+              <i class="fas fa-chalkboard-teacher"></i>
+              Classroom Management
+            </span>
+            <i class="fas fa-chevron-down submenu-arrow"></i>
+          </summary>
+
+          <div class="submenu">
+
+            <a routerLink="/classrooms" routerLinkActive="active">
+              <i class="fas fa-chalkboard"></i>
+              Classrooms
+            </a>
+
+            <a routerLink="/classrooms/new" routerLinkActive="active">
+              <i class="fas fa-plus-circle"></i>
+              Create Classroom
+            </a>
+
+          </div>
+        </details>
+
         <!-- STUDENT PORTAL -->
         @if (user.role === 'STUDENT') {
 
@@ -181,7 +205,7 @@
 
               <a routerLink="/student/examination-results" routerLinkActive="active">
                 <i class="fas fa-poll"></i>
-                My Examination Results
+                Examination Results
               </a>
 
             </div>

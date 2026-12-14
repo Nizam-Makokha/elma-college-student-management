@@ -6,14 +6,29 @@ import {
   HttpErrorResponse
 } from '@angular/common/http';
 
-import { Observable, throwError, TimeoutError } from 'rxjs';
-import { catchError, timeout } from 'rxjs/operators';
+import {
+  Observable,
+  throwError,
+  TimeoutError
+} from 'rxjs';
+
+import {
+  catchError,
+  timeout,
+  map
+} from 'rxjs/operators';
 
 import {
   Course,
   CourseCreate
 } from './models/course.model';
 
+interface PaginatedResponse<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
 
 @Injectable({
   providedIn: 'root'
@@ -24,18 +39,25 @@ export class CourseService {
 
   private apiUrl = 'http://127.0.0.1:8000/api/courses/';
 
-
   // GET: Retrieve all courses
   getCourses(): Observable<Course[]> {
 
     console.log('Fetching courses from:', this.apiUrl);
 
-    return this.http.get<Course[]>(this.apiUrl).pipe(
+    return this.http.get<Course[] | PaginatedResponse<Course>>(
+      this.apiUrl
+    ).pipe(
       timeout(10000),
+
+      map(response => {
+        return Array.isArray(response)
+          ? response
+          : response.results;
+      }),
+
       catchError(this.handleError)
     );
   }
-
 
   // GET: Retrieve one course
   getCourse(id: number): Observable<Course> {
@@ -48,7 +70,6 @@ export class CourseService {
     );
   }
 
-
   // POST: Register a new course
   createCourse(data: CourseCreate): Observable<Course> {
 
@@ -60,7 +81,6 @@ export class CourseService {
       catchError(this.handleError)
     );
   }
-
 
   // PUT: Update an entire course
   updateCourse(
@@ -77,7 +97,6 @@ export class CourseService {
     );
   }
 
-
   // PATCH: Partially update a course
   patchCourse(
     id: number,
@@ -93,7 +112,6 @@ export class CourseService {
     );
   }
 
-
   // DELETE: Remove a course
   deleteCourse(id: number): Observable<void> {
 
@@ -105,9 +123,10 @@ export class CourseService {
     );
   }
 
-
   // Handle API errors
-  private handleError(error: HttpErrorResponse | TimeoutError) {
+  private handleError(
+    error: HttpErrorResponse | TimeoutError
+  ) {
 
     console.error('Course API Error:', error);
 
@@ -120,17 +139,12 @@ export class CourseService {
     } else if (error instanceof HttpErrorResponse) {
 
       if (error.error && typeof error.error === 'object') {
-
         message = JSON.stringify(error.error);
-
       } else {
-
         message = error.message;
-
       }
     }
 
     return throwError(() => new Error(message));
   }
-
 }

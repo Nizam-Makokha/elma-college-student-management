@@ -43,6 +43,14 @@ class Enrollment(models.Model):
         on_delete=models.PROTECT,
         related_name='enrollments'
     )
+    
+    class_group = models.ForeignKey(
+            'classrooms.ClassGroup',
+            on_delete=models.PROTECT,
+            null=True,
+            blank=True,
+            related_name='enrollments'
+        )
 
     enrolled_at = models.DateTimeField(auto_now_add=True)
 
@@ -51,7 +59,7 @@ class Enrollment(models.Model):
         choices=STATUS_CHOICES,
         default='active'
     )
-
+    
     class Meta:
         ordering = ['id']
         constraints = [

@@ -18,4 +18,7 @@ urlpatterns = [
 
     # Examinations
     path('api/examinations/', include('examinations.urls')),
+    
+    # Classrooms
+    path('api/classrooms/', include('classrooms.urls')),
 ]

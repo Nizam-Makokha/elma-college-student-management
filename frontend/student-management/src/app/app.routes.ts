@@ -1,4 +1,3 @@
-
 import { Routes } from '@angular/router';
 
 import { Dashboard } from './features/dashboard/dashboard';
@@ -45,6 +44,10 @@ import { StudentExaminationResults } from './features/student-dashboard/student-
 
 // Accounts
 import { authGuard } from './core/guards/auth-guard';
+
+//classrooms
+import { ClassList } from './features/classrooms/class-list/class-list';
+import { ClassForm } from './features/classrooms/class-form/class-form';
 
 
 export const routes: Routes = [
@@ -280,10 +283,33 @@ export const routes: Routes = [
     data: { roles: ['STUDENT'] }
   },
 
+   //classrooms
+
+  {
+    path: 'classrooms',
+    component: ClassList,
+    canActivate: [authGuard],
+    data: { roles: ['ADMIN', 'STAFF'] }
+  },  
+
+  {
+    path: 'classrooms/new',
+    component: ClassForm,
+    canActivate: [authGuard],
+    data: { roles: ['ADMIN', 'STAFF'] }
+  },
+
+  {
+    path: 'classrooms/:id/edit',
+    component: ClassForm,
+    canActivate: [authGuard],
+    data: { roles: ['ADMIN', 'STAFF'] }
+  },  
 
   // ==========================================
   // UNKNOWN ROUTES
   // ==========================================
+
 
   {
     path: '**',

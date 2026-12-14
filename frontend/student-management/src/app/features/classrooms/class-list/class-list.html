@@ -1,0 +1,200 @@
+
+<div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <h2>Class Management</h2>
+      <p>Organise classes, manage capacity and monitor student placements.</p>
+    </div>
+
+    <a routerLink="/classrooms/new" class="btn-primary">
+      <i class="fas fa-plus"></i>
+      Create New Class
+    </a>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon blue">
+        <i class="fas fa-door-open"></i>
+      </div>
+      <div>
+        <span>Total Classes</span>
+        <h3>{{ classes.length }}</h3>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <div>
+        <span>Active Classes</span>
+        <h3>{{ activeClasses }}</h3>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon purple">
+        <i class="fas fa-user-graduate"></i>
+      </div>
+      <div>
+        <span>Assigned Students</span>
+        <h3>{{ totalStudents }}</h3>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon orange">
+        <i class="fas fa-chair"></i>
+      </div>
+      <div>
+        <span>Available Places</span>
+        <h3>{{ availablePlaces }}</h3>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SEARCH AND FILTER -->
+  <div class="filter-panel">
+
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        placeholder="Search by class, code or course...">
+    </div>
+
+    <select [(ngModel)]="selectedStatus">
+      <option value="all">All Statuses</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+
+    <button class="btn-refresh" (click)="refresh()" [disabled]="loading">
+      <i class="fas fa-sync-alt"></i>
+      Refresh
+    </button>
+
+  </div>
+
+  <!-- LOADING -->
+  @if (loading) {
+    <div class="state-message">
+      <i class="fas fa-spinner fa-spin"></i>
+      Loading classes...
+    </div>
+  }
+
+  <!-- ERROR -->
+  @if (errorMessage) {
+    <div class="alert-error">
+      <i class="fas fa-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- CLASS TABLE -->
+  @if (!loading && !errorMessage) {
+
+    <div class="table-container">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Class Details</th>
+            <th>Course</th>
+            <th>Enrollment</th>
+            <th>Capacity</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (classGroup of filteredClasses; track classGroup.id) {
+
+            <tr>
+
+              <td>
+                <div class="class-info">
+                  <div class="class-avatar">
+                    <i class="fas fa-users"></i>
+                  </div>
+
+                  <div>
+                    <strong>{{ classGroup.name }}</strong>
+                    <small>{{ classGroup.code }}</small>
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                <div class="course-info">
+                  <strong>{{ classGroup.course_name }}</strong>
+                  <small>{{ classGroup.course_code }}</small>
+                </div>
+              </td>
+
+              <td>
+                <strong>
+                  {{ classGroup.enrolled_count }}
+                  / {{ classGroup.capacity }}
+                </strong>
+
+                <div class="progress-track">
+                  <div
+                    class="progress-fill"
+                    [style.width.%]="classGroup.capacity > 0
+                      ? (classGroup.enrolled_count / classGroup.capacity) * 100
+                      : 0">
+                  </div>
+                </div>
+              </td>
+
+              <td>{{ classGroup.capacity }} students</td>
+
+              <td>
+                <span
+                  class="status-badge"
+                  [class.active]="classGroup.status === 'active'"
+                  [class.inactive]="classGroup.status === 'inactive'">
+                  {{ classGroup.status | titlecase }}
+                </span>
+              </td>
+
+              <td>
+                <a
+                  [routerLink]="['/classrooms', classGroup.id, 'edit']"
+                  class="action-btn edit"
+                  title="Edit class">
+                  <i class="fas fa-edit"></i>
+                </a>
+              </td>
+
+            </tr>
+
+          }
+
+          @if (filteredClasses.length === 0) {
+            <tr>
+              <td colspan="6" class="empty-state">
+                <i class="fas fa-folder-open"></i>
+                <p>No classes found.</p>
+              </td>
+            </tr>
+          }
+
+        </tbody>
+      </table>
+
+    </div>
+
+  }
+
+</div>

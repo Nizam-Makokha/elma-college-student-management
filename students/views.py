@@ -14,6 +14,8 @@ from accounts.permissions import (
     is_college_admin,
 )
 
+from rest_framework.response import Response
+from rest_framework import status
 
 def get_student_queryset_for_user(user):
     """
@@ -91,6 +93,28 @@ class StudentListCreateView(generics.ListCreateAPIView):
         return get_student_queryset_for_user(
             self.request.user
         )
+
+    def create(self, request, *args, **kwargs):
+
+        serializer = self.get_serializer(data=request.data)
+
+        serializer.is_valid(raise_exception=True)
+
+        student = serializer.save()
+
+        return Response({
+
+            'message': 'Student registered and login account created successfully.',
+
+            'student': StudentSerializer(student).data,
+
+            'username': student.admission_number,
+
+            'temporary_password': student._temporary_password,
+
+            'must_change_password': True
+
+        }, status=status.HTTP_201_CREATED)
 
 
 class StudentDetailView(generics.RetrieveUpdateDestroyAPIView):
