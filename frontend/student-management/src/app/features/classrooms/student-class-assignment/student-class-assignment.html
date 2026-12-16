@@ -1,0 +1,225 @@
+
+<div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <h2>Student Class Assignment</h2>
+      <p>Assign enrolled students to their respective course classes.</p>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">
+      <span>{{ errorMessage }}</span>
+      <button type="button" (click)="clearMessages()">×</button>
+    </div>
+  }
+
+  @if (successMessage) {
+    <div class="alert alert-success">
+      <span>{{ successMessage }}</span>
+      <button type="button" (click)="clearMessages()">×</button>
+    </div>
+  }
+
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <span>Total Active Enrollments</span>
+      <strong>{{ totalActiveStudents }}</strong>
+    </div>
+
+    <div class="summary-card assigned">
+      <span>Assigned Students</span>
+      <strong>{{ assignedCount }}</strong>
+    </div>
+
+    <div class="summary-card unassigned">
+      <span>Unassigned Students</span>
+      <strong>{{ unassignedCount }}</strong>
+    </div>
+
+  </div>
+
+  <div class="content-card">
+
+    <div class="content-header">
+      <div>
+        <h3>Enrolled Students</h3>
+        <p>Only active enrollments are displayed.</p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-refresh"
+        (click)="loadData()"
+        [disabled]="loading"
+      >
+        {{ loading ? 'Refreshing...' : 'Refresh' }}
+      </button>
+    </div>
+
+    <div class="filters">
+
+      <input
+        type="text"
+        placeholder="Search student, course or admission number..."
+        [(ngModel)]="searchTerm"
+      />
+
+      <select [(ngModel)]="filterStatus">
+        <option value="all">All Students</option>
+        <option value="assigned">Assigned</option>
+        <option value="unassigned">Not Assigned</option>
+      </select>
+
+    </div>
+
+    @if (loading) {
+      <div class="loading-message">
+        Loading student enrollments and classes...
+      </div>
+    } @else {
+
+      @if (filteredEnrollments.length === 0) {
+        <div class="empty-state">
+          <h3>No enrollments found</h3>
+          <p>There are no students matching your search or filter.</p>
+        </div>
+      } @else {
+
+        <div class="table-wrapper">
+
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Course</th>
+                <th>Current Class</th>
+                <th>Available Class</th>
+                <th>Capacity</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (enrollment of filteredEnrollments; track enrollment.id) {
+
+                <tr>
+
+                  <td>
+                    <div class="student-name">
+                      {{ enrollment.student_name }}
+                    </div>
+                    <small>Student ID: {{ enrollment.student }}</small>
+                  </td>
+
+                  <td>
+                    <div class="course-name">
+                      {{ enrollment.course_name }}
+                    </div>
+                    <small>{{ enrollment.course_code }}</small>
+                  </td>
+
+                  <td>
+                    @if (enrollment.class_group) {
+                      <span class="class-label">
+                        {{ enrollment.class_group_name }}
+                      </span>
+                      <small>{{ enrollment.class_group_code }}</small>
+                    } @else {
+                      <span class="status-unassigned">
+                        Not Assigned
+                      </span>
+                    }
+                  </td>
+
+                  <td>
+                    <select
+                      [name]="'class-' + enrollment.id"
+                      [(ngModel)]="selectedClasses[enrollment.id]"
+                      [disabled]="savingEnrollmentId === enrollment.id"
+                    >
+                      <option [ngValue]="undefined">
+                        Select class
+                      </option>
+
+                      @for (
+                        classGroup of getMatchingClasses(enrollment);
+                        track classGroup.id
+                      ) {
+                        <option
+                          [ngValue]="classGroup.id"
+                          [disabled]="
+                            getAvailablePlaces(classGroup) === 0 &&
+                            enrollment.class_group !== classGroup.id
+                          "
+                        >
+                          {{ classGroup.name }}
+                          ({{ classGroup.code }})
+                        </option>
+                      }
+                    </select>
+
+                    @if (getMatchingClasses(enrollment).length === 0) {
+                      <small class="no-classes">
+                        No active classes for this course.
+                      </small>
+                    }
+                  </td>
+
+                  <td>
+                    @if (
+                      selectedClasses[enrollment.id]
+                    ) {
+                      @for (
+                        classGroup of getMatchingClasses(enrollment);
+                        track classGroup.id
+                      ) {
+                        @if (
+                          classGroup.id === selectedClasses[enrollment.id]
+                        ) {
+                          <span class="capacity">
+                            {{ getAvailablePlaces(classGroup) }}
+                            places left
+                          </span>
+                        }
+                      }
+                    } @else {
+                      <span class="capacity-muted">—</span>
+                    }
+                  </td>
+
+                  <td>
+                    <button
+                      type="button"
+                      class="btn-assign"
+                      (click)="assignClass(enrollment)"
+                      [disabled]="
+                        savingEnrollmentId === enrollment.id ||
+                        !selectedClasses[enrollment.id]
+                      "
+                    >
+                      {{
+                        savingEnrollmentId === enrollment.id
+                          ? 'Saving...'
+                          : (enrollment.class_group ? 'Change Class' : 'Assign')
+                      }}
+                    </button>
+                  </td>
+
+                </tr>
+              }
+
+            </tbody>
+          </table>
+
+        </div>
+      }
+
+    }
+
+  </div>
+
+</div>

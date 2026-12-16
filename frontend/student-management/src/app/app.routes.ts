@@ -49,6 +49,9 @@ import { authGuard } from './core/guards/auth-guard';
 import { ClassList } from './features/classrooms/class-list/class-list';
 import { ClassForm } from './features/classrooms/class-form/class-form';
 
+//student-class-assignment
+import { StudentClassAssignment } from './features/classrooms/student-class-assignment/student-class-assignment';
+
 
 export const routes: Routes = [
 
@@ -305,6 +308,20 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: { roles: ['ADMIN', 'STAFF'] }
   },  
+
+  {
+  path: 'classrooms/assignments',
+  component: StudentClassAssignment,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN', 'STAFF'] }
+},
+
+  {
+    path: 'classrooms/:id/assign',
+    component: StudentClassAssignment,
+    canActivate: [authGuard],
+    data: { roles: ['ADMIN', 'STAFF'] }
+  },
 
   // ==========================================
   // UNKNOWN ROUTES

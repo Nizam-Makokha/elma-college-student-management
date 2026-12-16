@@ -15,11 +15,14 @@ export interface Enrollment {
   course_name: string;
   course_code: string;
 
+  class_group: number | null;
+  class_group_name: string | null;
+  class_group_code: string | null;
+
   enrolled_at: string;
 
   status: EnrollmentStatus;
 }
-
 // Data required when creating an enrollment
 export interface EnrollmentCreate {
   student: number;

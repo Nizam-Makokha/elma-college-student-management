@@ -1,3 +1,4 @@
+
 import {
   Component,
   OnInit,
@@ -6,19 +7,30 @@ import {
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
-import { forkJoin, of } from 'rxjs';
-import { catchError, finalize, map, switchMap } from 'rxjs/operators';
 
+import { forkJoin, of } from 'rxjs';
+
+import {
+  catchError,
+  finalize,
+  map,
+  switchMap
+} from 'rxjs/operators';
+
+// Services
 import { AuthService } from '../../core/services/auth';
 import { StudentService } from '../../core/services/student';
 import { EnrollmentService } from '../../core/services/enrollment';
 import { CourseService } from '../../core/services/course';
 import { FinanceService } from '../../core/services/finance';
 import { ExaminationService } from '../../core/services/examination';
+import { ClassroomService } from '../../core/services/classroom';
 
+// Models
 import { Student } from '../../core/services/models/student.model';
 import { Enrollment } from '../../core/services/models/enrollment.model';
 import { Course } from '../../core/services/models/course.model';
+
 import {
   FeeInvoice,
   Payment
@@ -29,8 +41,13 @@ import {
   ExaminationResult
 } from '../../core/services/models/examination.model';
 
+import {
+  ClassGroup,
+  TimetableSession
+} from '../../core/services/models/classroom.model';
 
 
+// Interfaces
 interface StudentCourseSummary {
   enrollment: Enrollment;
   course: Course;
@@ -38,6 +55,11 @@ interface StudentCourseSummary {
 
 interface StudentResultSummary extends ExaminationResult {
   exam?: Examination;
+}
+
+interface StudentClassSummary {
+  classGroup: ClassGroup;
+  sessions: TimetableSession[];
 }
 
 interface DashboardData {
@@ -59,39 +81,56 @@ interface DashboardData {
 })
 export class StudentDashboard implements OnInit {
 
+  // Services
   private authService = inject(AuthService);
   private studentService = inject(StudentService);
   private enrollmentService = inject(EnrollmentService);
   private courseService = inject(CourseService);
   private financeService = inject(FinanceService);
   private examinationService = inject(ExaminationService);
+  private classroomService = inject(ClassroomService);
   private cdr = inject(ChangeDetectorRef);
 
+  // Student information
   student: Student | null = null;
 
+  // Academic information
   enrolledCourses: StudentCourseSummary[] = [];
-  invoices: FeeInvoice[] = [];
-  recentPayments: Payment[] = [];
+  assignedClasses: StudentClassSummary[] = [];
+
   upcomingExaminations: Examination[] = [];
   recentResults: StudentResultSummary[] = [];
 
+  // Financial information
+  invoices: FeeInvoice[] = [];
+  recentPayments: Payment[] = [];
+
+  // Loading and errors
   loading = true;
   errorMessage = '';
 
+  // Academic statistics
   totalCourses = 0;
   activeCourses = 0;
   completedCourses = 0;
 
+  // Financial statistics
   totalFees = 0;
   totalPaid = 0;
   outstandingBalance = 0;
 
+  // Examination statistics
   examinationAverage = 0;
+
 
   ngOnInit(): void {
     this.loadDashboard();
   }
 
+
+  // ==========================================
+  // LOAD STUDENT DASHBOARD
+  // ==========================================
 
   loadDashboard(): void {
 
@@ -113,7 +152,10 @@ export class StudentDashboard implements OnInit {
           student: this.studentService.getStudent(user.student_id),
 
           enrollments: this.enrollmentService.getEnrollments().pipe(
-            catchError(() => of([] as Enrollment[]))
+            catchError(error => {
+              console.error('Unable to load enrollments:', error);
+              return of([] as Enrollment[]);
+            })
           ),
 
           invoices: this.financeService.getInvoices().pipe(
@@ -154,10 +196,12 @@ export class StudentDashboard implements OnInit {
 
             const courseRequests = enrollments.map(enrollment =>
               this.courseService.getCourse(enrollment.course).pipe(
+
                 map(course => ({
                   enrollment,
                   course
                 })),
+
                 catchError(error => {
                   console.error(
                     `Unable to load course ${enrollment.course}:`,
@@ -166,6 +210,7 @@ export class StudentDashboard implements OnInit {
 
                   return of(null);
                 })
+
               )
             );
 
@@ -250,12 +295,117 @@ export class StudentDashboard implements OnInit {
       this.loadUpcomingExaminations(data.examinations);
       this.loadRecentResults(data.results, data.examinations);
 
+      // Load the student's own assigned classes and timetable
+      this.loadAssignedClasses();
+
       this.cdr.detectChanges();
 
     });
 
   }
 
+
+  // ==========================================
+  // LOAD STUDENT'S ASSIGNED CLASSES
+  // ==========================================
+
+  private loadAssignedClasses(): void {
+
+    this.assignedClasses = [];
+
+    const activeAssignedClassIds = new Set(
+      this.enrolledCourses
+
+        .filter(item =>
+          item.enrollment.status === 'active' &&
+          item.enrollment.class_group != null
+        )
+
+        .map(item => item.enrollment.class_group as number)
+    );
+
+    if (activeAssignedClassIds.size === 0) {
+      this.assignedClasses = [];
+      this.cdr.detectChanges();
+      return;
+    }
+
+    // The backend student endpoint returns only the student's
+    // assigned active classes.
+
+    this.classroomService.getClasses().pipe(
+
+      map(response =>
+        this.extractArray<ClassGroup>(response)
+      ),
+
+      map(classes =>
+        classes.filter(classGroup =>
+          activeAssignedClassIds.has(classGroup.id)
+        )
+      ),
+
+      switchMap(classes => {
+
+        if (classes.length === 0) {
+          return of([] as StudentClassSummary[]);
+        }
+
+        return forkJoin(
+
+          classes.map(classGroup =>
+
+            this.classroomService.getSessions(classGroup.id).pipe(
+
+              map(response => ({
+                classGroup,
+                sessions: this.extractArray<TimetableSession>(response)
+              })),
+
+              catchError(error => {
+
+                console.error(
+                  `Unable to load timetable for ${classGroup.name}:`,
+                  error
+                );
+
+                return of({
+                  classGroup,
+                  sessions: []
+                });
+
+              })
+
+            )
+
+          )
+
+        );
+
+      }),
+
+      catchError(error => {
+
+        console.error('Unable to load assigned classes:', error);
+
+        return of([] as StudentClassSummary[]);
+
+      })
+
+    ).subscribe(classes => {
+
+      this.assignedClasses = classes;
+
+      this.cdr.detectChanges();
+
+    });
+
+  }
+
+
+  // ==========================================
+  // ACADEMIC SUMMARY
+  // ==========================================
 
   private calculateAcademicSummary(): void {
 
@@ -271,6 +421,10 @@ export class StudentDashboard implements OnInit {
 
   }
 
+
+  // ==========================================
+  // FINANCIAL SUMMARY
+  // ==========================================
 
   private calculateFinanceSummary(): void {
 
@@ -291,6 +445,10 @@ export class StudentDashboard implements OnInit {
 
   }
 
+
+  // ==========================================
+  // UPCOMING EXAMINATIONS
+  // ==========================================
 
   private loadUpcomingExaminations(
     examinations: Examination[]
@@ -315,6 +473,10 @@ export class StudentDashboard implements OnInit {
 
   }
 
+
+  // ==========================================
+  // RECENT EXAMINATION RESULTS
+  // ==========================================
 
   private loadRecentResults(
     results: ExaminationResult[],
@@ -360,6 +522,10 @@ export class StudentDashboard implements OnInit {
   }
 
 
+  // ==========================================
+  // EXTRACT API ARRAY RESPONSES
+  // ==========================================
+
   private extractArray<T>(response: unknown): T[] {
 
     if (Array.isArray(response)) {
@@ -379,6 +545,10 @@ export class StudentDashboard implements OnInit {
 
   }
 
+
+  // ==========================================
+  // REFRESH DASHBOARD
+  // ==========================================
 
   refresh(): void {
     this.loadDashboard();

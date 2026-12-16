@@ -87,6 +87,13 @@
                 Enrollments
               </a>
 
+                <a routerLink="/classrooms/assignments">
+            <i class="fas fa-user-graduate"></i>
+             Student Class Assignment
+           </a>
+
+      
+
             </div>
           </details>
 
@@ -160,11 +167,13 @@
 
         }
 
+        <!-- CLASS MANAGEMENT -->
+        @if (user.role === 'ADMIN' || user.role === 'STAFF') {  
         <details class="nav-group">
           <summary>
             <span>
               <i class="fas fa-chalkboard-teacher"></i>
-              Classroom Management
+              Class Management
             </span>
             <i class="fas fa-chevron-down submenu-arrow"></i>
           </summary>
@@ -178,11 +187,18 @@
 
             <a routerLink="/classrooms/new" routerLinkActive="active">
               <i class="fas fa-plus-circle"></i>
-              Create Classroom
+              Create Class
             </a>
 
+              <a routerLink="/classrooms/assignments">
+            <i class="fas fa-user-graduate"></i>
+             Student Class Assignment
+           </a>
+
+           
           </div>
         </details>
+        }
 
         <!-- STUDENT PORTAL -->
         @if (user.role === 'STUDENT') {
@@ -202,11 +218,18 @@
                 <i class="fas fa-home"></i>
                 My Dashboard
               </a>
+              <a routerLink="/classrooms/assignments/:id/students" routerLinkActive="active">
+                <i class="fas fa-chalkboard-teacher"></i>
+                My Classes  
+              </a>
+           
 
               <a routerLink="/student/examination-results" routerLinkActive="active">
                 <i class="fas fa-poll"></i>
                 Examination Results
               </a>
+
+            
 
             </div>
           </details>

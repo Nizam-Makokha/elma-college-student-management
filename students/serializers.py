@@ -78,6 +78,7 @@ class StudentSerializer(serializers.ModelSerializer):
         return student
 
 
+
 class EnrollmentSerializer(serializers.ModelSerializer):
 
     student_name = serializers.CharField(
@@ -95,6 +96,18 @@ class EnrollmentSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    class_group_name = serializers.CharField(
+        source='class_group.name',
+        read_only=True,
+        allow_null=True
+    )
+
+    class_group_code = serializers.CharField(
+        source='class_group.code',
+        read_only=True,
+        allow_null=True
+    )
+
     def validate(self, attrs):
 
         student = attrs.get(
@@ -107,9 +120,6 @@ class EnrollmentSerializer(serializers.ModelSerializer):
             self.instance.course if self.instance else None
         )
 
-        # Prevent new enrollments into inactive courses.
-        # Allow updates to existing enrollments if their
-        # current course has since become inactive.
         if course and not course.status:
             if (
                 self.instance is None
@@ -123,7 +133,6 @@ class EnrollmentSerializer(serializers.ModelSerializer):
                     )
                 })
 
-        # Prevent duplicate student-course enrollments.
         if student and course:
 
             existing = Enrollment.objects.filter(
@@ -157,8 +166,15 @@ class EnrollmentSerializer(serializers.ModelSerializer):
             'course',
             'course_name',
             'course_code',
+            'class_group',
+            'class_group_name',
+            'class_group_code',
             'enrolled_at',
             'status'
         ]
 
-        read_only_fields = ['id', 'enrolled_at']
+        read_only_fields = [
+            'id',
+            'enrolled_at',
+            'class_group'
+        ]

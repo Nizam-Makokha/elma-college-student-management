@@ -1,4 +1,3 @@
-
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -23,6 +22,7 @@ import { Course } from '../../../core/services/models/course.model';
   styleUrl: './class-form.css'
 })
 export class ClassForm implements OnInit {
+
   private classroomService = inject(ClassroomService);
   private courseService = inject(CourseService);
   private route = inject(ActivatedRoute);
@@ -57,33 +57,43 @@ export class ClassForm implements OnInit {
     this.loadCourses();
   }
 
- loadCourses(): void {
-  this.loading = true;
-  console.log('1. Loading courses started');
+  // Load available courses before displaying the form.
+  loadCourses(): void {
+    this.loading = true;
+    this.errorMessage = '';
 
-  this.courseService.getCourses().subscribe({
-    next: (data) => {
-      console.log('2. Courses received:', data);
-      console.log('3. Is array:', Array.isArray(data));
+    this.courseService.getCourses().subscribe({
+      next: (data: Course[]) => {
 
-      this.courses = data.filter(course => course.status);
+        this.courses = data.filter(course => course.status);
 
-      console.log('4. Active courses:', this.courses);
+        if (this.isEditMode && this.classId !== null) {
+          this.loadClass(this.classId);
+        } else {
+          this.loading = false;
+        }
+      },
 
-      this.loading = false;
-      console.log('5. Loading completed');
-    },
-    error: (error) => {
-      console.error('Course loading failed:', error);
-      this.errorMessage = error.message || 'Unable to load courses.';
-      this.loading = false;
-    }
-  });
-}
+      error: (error) => {
+        console.error('Course loading failed:', error);
 
+        this.errorMessage =
+          error.error?.detail ||
+          error.message ||
+          'Unable to load courses. Please try again.';
+
+        this.loading = false;
+      }
+    });
+  }
+
+  // Load existing class details when editing.
   loadClass(id: number): void {
+    this.loading = true;
+
     this.classroomService.getClass(id).subscribe({
       next: (classGroup: ClassGroup) => {
+
         this.formData = {
           name: classGroup.name,
           code: classGroup.code,
@@ -92,79 +102,124 @@ export class ClassForm implements OnInit {
           status: classGroup.status
         };
 
-        // Include the existing course even if it has since become inactive.
+        // Include the existing course even if it is inactive.
         if (!this.courses.some(course => course.id === classGroup.course)) {
+
           this.courseService.getCourse(classGroup.course).subscribe({
-            next: course => this.courses = [...this.courses, course],
-            error: () => {
-              this.errorMessage = 'The existing course could not be loaded.';
+            next: (course: Course) => {
+              this.courses = [...this.courses, course];
+              this.loading = false;
+            },
+
+            error: (error) => {
+              console.error('Existing course loading failed:', error);
+
+              this.errorMessage =
+                'The existing course could not be loaded.';
+
+              this.loading = false;
             }
           });
-        }
 
-        this.loading = false;
+        } else {
+          this.loading = false;
+        }
       },
+
       error: (error) => {
-        this.errorMessage = error.message || 'Unable to load class details.';
+        console.error('Class loading failed:', error);
+
+        this.errorMessage =
+          error.error?.detail ||
+          error.message ||
+          'Unable to load class details.';
+
         this.loading = false;
       }
     });
   }
 
+  // Create a new class or update an existing class.
   saveClass(): void {
+
     this.errorMessage = '';
     this.successMessage = '';
 
-    if (
-      !this.formData.name.trim() ||
-      !this.formData.code.trim() ||
-      !this.formData.course ||
-      this.formData.capacity < 1
-    ) {
-      this.errorMessage = 'Please complete all required fields correctly.';
+    const name = this.formData.name.trim();
+    const code = this.formData.code.trim();
+    const capacity = Number(this.formData.capacity);
+    const course = Number(this.formData.course);
+
+    if (!name || !code || !course || !Number.isInteger(capacity) || capacity < 1) {
+      this.errorMessage =
+        'Please complete all required fields correctly.';
+
       return;
     }
 
     this.saving = true;
 
-    if (this.isEditMode && this.classId) {
+    if (this.isEditMode && this.classId !== null) {
+
       const updateData: ClassGroupUpdate = {
-        name: this.formData.name.trim(),
-        code: this.formData.code.trim(),
-        course: Number(this.formData.course),
-        capacity: Number(this.formData.capacity),
+        name,
+        code,
+        course,
+        capacity,
         status: this.formData.status
       };
 
-      this.classroomService.updateClass(this.classId, updateData).subscribe({
+      this.classroomService.updateClass(
+        this.classId,
+        updateData
+      ).subscribe({
+
         next: () => {
           this.successMessage = 'Class updated successfully.';
           this.saving = false;
           this.router.navigate(['/classrooms']);
         },
+
         error: (error) => {
-          this.errorMessage = error.message || 'Unable to update class.';
+          console.error('Class update failed:', error);
+
+          this.errorMessage =
+            error.error?.detail ||
+            error.error?.code?.[0] ||
+            error.message ||
+            'Unable to update class.';
+
           this.saving = false;
         }
       });
 
     } else {
+
       const createData: ClassGroupCreate = {
-        name: this.formData.name.trim(),
-        code: this.formData.code.trim(),
-        course: Number(this.formData.course),
-        capacity: Number(this.formData.capacity),
+        name,
+        code,
+        course,
+        capacity,
         status: this.formData.status
       };
 
       this.classroomService.createClass(createData).subscribe({
+
         next: () => {
           this.successMessage = 'Class created successfully.';
           this.saving = false;
           this.router.navigate(['/classrooms']);
         },
+
         error: (error) => {
-          this.errorMessage = error.message || 'Unable to create class.';
+          console.error('Class creation failed:', error);
+
+          this.errorMessage =
+            error.error?.detail ||
+            error.error?.code?.[0] ||
+            error.message ||
+            'Unable to create class.';
+
           this.saving = false;
         }
       });
