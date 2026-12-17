@@ -21,4 +21,7 @@ urlpatterns = [
     
     # Classrooms
     path('api/classrooms/', include('classrooms.urls')),
+    
+    # Elections
+    path('api/elections/', include('elections.urls')),
 ]

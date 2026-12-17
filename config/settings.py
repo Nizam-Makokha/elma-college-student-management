@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     'finance',
     'examinations',
     'classrooms',
+    'elections',
     
 ]
 
