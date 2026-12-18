@@ -1,0 +1,158 @@
+
+<div class="turnout-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Election Turnout</h1>
+      <p>Monitor voter participation during college elections.</p>
+    </div>
+
+    <button
+      class="refresh-btn"
+      (click)="refreshTurnout()"
+      [disabled]="loadingTurnout || !selectedElectionId">
+      <span>↻</span> Refresh
+    </button>
+  </div>
+
+  <div class="filter-card">
+    <label for="electionSelect">Select Election</label>
+
+    <select
+      id="electionSelect"
+      [(ngModel)]="selectedElectionId"
+      (ngModelChange)="onElectionChange()"
+      [disabled]="loadingElections">
+
+      <option [ngValue]="null">Select an election</option>
+
+      <option
+        *ngFor="let election of elections"
+        [ngValue]="election.id">
+        {{ election.title }}
+      </option>
+
+    </select>
+  </div>
+
+  <div class="alert error-alert" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <ng-container *ngIf="selectedElectionId">
+
+    <div class="election-overview">
+      <div>
+        <span class="overview-label">Currently Selected Election</span>
+        <h2>{{ electionTitle }}</h2>
+      </div>
+
+      <span class="status-badge">
+        {{ electionStatus.replace('_', ' ') }}
+      </span>
+    </div>
+
+    <div class="loading-state" *ngIf="loadingTurnout">
+      <div class="spinner"></div>
+      <p>Updating voter participation...</p>
+    </div>
+
+    <ng-container *ngIf="!loadingTurnout">
+
+      <div class="stats-grid">
+
+        <div class="stat-card registered-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-content">
+            <span>Total Registered</span>
+            <h2>{{ totalRegistered | number }}</h2>
+            <p>All registered voters</p>
+          </div>
+        </div>
+
+        <div class="stat-card eligible-card">
+          <div class="stat-icon">✓</div>
+          <div class="stat-content">
+            <span>Eligible Voters</span>
+            <h2>{{ eligibleVoters | number }}</h2>
+            <p>Students eligible to vote</p>
+          </div>
+        </div>
+
+        <div class="stat-card voted-card">
+          <div class="stat-icon">✓</div>
+          <div class="stat-content">
+            <span>Votes Cast</span>
+            <h2>{{ votesCast | number }}</h2>
+            <p>Students who have voted</p>
+          </div>
+        </div>
+
+        <div class="stat-card remaining-card">
+          <div class="stat-icon">◷</div>
+          <div class="stat-content">
+            <span>Yet to Vote</span>
+            <h2>{{ remainingVoters | number }}</h2>
+            <p>Eligible voters who have not voted</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="turnout-card">
+
+        <div class="turnout-heading">
+          <div>
+            <span class="section-label">Participation Overview</span>
+            <h2>Voter Turnout</h2>
+          </div>
+
+          <div class="turnout-percentage">
+            {{ turnoutPercentage | number:'1.1-2' }}%
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            [style.width.%]="turnoutPercentage">
+          </div>
+        </div>
+
+        <div class="progress-labels">
+          <span>0% Participation</span>
+          <span>100% Participation</span>
+        </div>
+
+        <div class="turnout-description">
+          <p>
+            <strong>{{ votesCast | number }}</strong>
+            out of
+            <strong>{{ eligibleVoters | number }}</strong>
+            eligible voters have cast their votes.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="update-information">
+        <span class="live-indicator"></span>
+
+        <span>Automatic updates every 15 seconds</span>
+
+        <span *ngIf="lastUpdated">
+          Last updated: {{ lastUpdated | date:'mediumTime' }}
+        </span>
+      </div>
+
+    </ng-container>
+
+  </ng-container>
+
+  <div class="empty-state"
+    *ngIf="!loadingElections && elections.length === 0 && !errorMessage">
+    <h3>No elections found</h3>
+    <p>Create an election to start monitoring voter turnout.</p>
+  </div>
+
+</div>

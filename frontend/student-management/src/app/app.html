@@ -167,6 +167,7 @@
 
         }
 
+       
         <!-- CLASS MANAGEMENT -->
         @if (user.role === 'ADMIN' || user.role === 'STAFF') {  
         <details class="nav-group">
@@ -199,6 +200,65 @@
           </div>
         </details>
         }
+
+        
+       <!-- ELECTIONS MANAGEMENT -->
+@if (user.role === 'ADMIN' || user.role === 'STAFF') {
+
+  <details class="nav-group">
+    <summary>
+      <span>
+        <i class="fas fa-vote-yea"></i>
+        Elections Management
+      </span>
+      <i class="fas fa-chevron-down submenu-arrow"></i>
+    </summary>
+
+    <div class="submenu">
+
+      <a routerLink="/elections" routerLinkActive="active">
+        <i class="fas fa-list-alt"></i>
+        Elections
+      </a>
+
+      @if (user.role === 'ADMIN') {
+        <a routerLink="/elections/new" routerLinkActive="active">
+          <i class="fas fa-plus-circle"></i>
+          Create Election
+        </a>
+
+        <a routerLink="/elections/positions" routerLinkActive="active">
+          <i class="fas fa-clipboard-list"></i>
+          Manage Positions
+        </a>
+      }
+
+      <a routerLink="/elections-applications" routerLinkActive="active">
+        <i class="fas fa-file-signature"></i>
+        Candidate Applications
+      </a>
+
+      <a routerLink="/elections/results" routerLinkActive="active">
+        <i class="fas fa-poll"></i>
+        Election Results
+      </a>
+
+      <a routerLink="/elections/turnout" routerLinkActive="active">
+        <i class="fas fa-chart-bar"></i>
+        Voter Turnout
+      </a>
+
+      @if (user.role === 'ADMIN') {
+        <a routerLink="/elections/audit-logs" routerLinkActive="active">
+          <i class="fas fa-history"></i>
+          Election Audit Logs
+        </a>
+      }
+
+    </div>
+  </details>
+
+}
 
         <!-- STUDENT PORTAL -->
         @if (user.role === 'STUDENT') {
@@ -235,6 +295,56 @@
           </details>
 
         }
+
+        <!-- STUDENT PORTAL -->
+@if (user.role === 'STUDENT') {
+
+  <details class="nav-group" open>
+    <summary>
+      <span>
+        <i class="fas fa-user-graduate"></i>
+        Student Portal
+      </span>
+      <i class="fas fa-chevron-down submenu-arrow"></i>
+    </summary>
+
+    <div class="submenu">
+
+      <a routerLink="/student-dashboard" routerLinkActive="active">
+        <i class="fas fa-home"></i>
+        My Dashboard
+      </a>
+
+      <a routerLink="/classrooms/assignments" routerLinkActive="active">
+        <i class="fas fa-chalkboard-teacher"></i>
+        My Classes
+      </a>
+
+      <a routerLink="/student/examination-results" routerLinkActive="active">
+        <i class="fas fa-poll"></i>
+        Examination Results
+      </a>
+
+      <!-- STUDENT ELECTIONS -->
+      <a routerLink="/student-elections" routerLinkActive="active">
+        <i class="fas fa-vote-yea"></i>
+        Student Elections
+      </a>
+
+      <a routerLink="/student-candidacy" routerLinkActive="active">
+        <i class="fas fa-user-edit"></i>
+        Apply for Candidacy
+      </a>
+
+      <a routerLink="/student-voting" routerLinkActive="active">
+        <i class="fas fa-check-to-slot"></i>
+        Cast Your Vote
+      </a>
+
+    </div>
+  </details>
+
+}
 
         <!-- ADMINISTRATION -->
         @if (user.role === 'ADMIN') {

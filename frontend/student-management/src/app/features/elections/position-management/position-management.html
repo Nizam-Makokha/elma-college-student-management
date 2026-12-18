@@ -1,0 +1,223 @@
+
+<div class="position-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>Election Position Management</h1>
+      <p>Manage the positions available in this election.</p>
+      <span class="election-reference">
+        Election ID: {{ electionId }}
+      </span>
+    </div>
+
+    <button
+      class="btn-primary"
+      type="button"
+      (click)="openAddForm()"
+      [disabled]="loading || saving">
+      <span>+</span> Add Position
+    </button>
+  </div>
+
+  <!-- Notifications -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="alert alert-error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Position Form -->
+  <div class="form-card" *ngIf="showForm">
+
+    <div class="form-header">
+      <div>
+        <h2>{{ editingId ? 'Edit Position' : 'Add New Position' }}</h2>
+        <p>Enter the position details below.</p>
+      </div>
+    </div>
+
+    <form (ngSubmit)="savePosition()" #positionForm="ngForm">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="title">Position Title *</label>
+
+          <input
+            type="text"
+            id="title"
+            name="title"
+            [(ngModel)]="formData.title"
+            placeholder="e.g. Chairperson"
+            required
+            maxlength="150">
+        </div>
+
+        <div class="form-group">
+          <label for="display_order">Display Order *</label>
+
+          <input
+            type="number"
+            id="display_order"
+            name="display_order"
+            [(ngModel)]="formData.display_order"
+            min="1"
+            step="1"
+            required>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="description">Position Description</label>
+
+          <textarea
+            id="description"
+            name="description"
+            [(ngModel)]="formData.description"
+            rows="4"
+            placeholder="Describe the responsibilities of this position.">
+          </textarea>
+        </div>
+
+        <div class="form-group full-width status-field">
+          <label class="checkbox-label">
+            <input
+              type="checkbox"
+              name="is_active"
+              [(ngModel)]="formData.is_active">
+            Active position
+          </label>
+          <small>
+            Inactive positions will not be available for new nominations.
+          </small>
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="cancelForm()"
+          [disabled]="saving">
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="positionForm.invalid || saving">
+          {{ saving ? 'Saving...' : editingId ? 'Update Position' : 'Save Position' }}
+        </button>
+
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Positions Table -->
+  <div class="table-card">
+
+    <div class="table-header">
+      <div>
+        <h2>Election Positions</h2>
+        <p>All positions configured for this election.</p>
+      </div>
+
+      <span class="total-count">
+        {{ positions.length }} Positions
+      </span>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">
+      Loading election positions...
+    </div>
+
+    <div class="empty-state"
+         *ngIf="!loading && positions.length === 0">
+      <h3>No positions found</h3>
+      <p>Start by adding positions for this election.</p>
+
+      <button
+        class="btn-primary"
+        type="button"
+        (click)="openAddForm()">
+        Add First Position
+      </button>
+    </div>
+
+    <div class="table-responsive"
+         *ngIf="!loading && positions.length > 0">
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Position</th>
+            <th>Description</th>
+            <th>Order</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let position of positions">
+
+            <td>{{ position.id }}</td>
+
+            <td class="position-title">
+              {{ position.title }}
+            </td>
+
+            <td class="description">
+              {{ position.description || 'No description provided' }}
+            </td>
+
+            <td>{{ position.display_order }}</td>
+
+            <td>
+              <span
+                class="status-badge"
+                [class.active]="position.is_active"
+                [class.inactive]="!position.is_active">
+                {{ position.is_active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+
+            <td>
+              <div class="action-buttons">
+
+                <button
+                  type="button"
+                  class="btn-edit"
+                  (click)="editPosition(position)"
+                  [disabled]="saving">
+                  Edit
+                </button>
+
+                <button
+                  type="button"
+                  class="btn-status"
+                  [class.activate]="!position.is_active"
+                  [class.deactivate]="position.is_active"
+                  (click)="toggleStatus(position)"
+                  [disabled]="saving">
+                  {{ position.is_active ? 'Deactivate' : 'Activate' }}
+                </button>
+
+              </div>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+  </div>
+
+</div>

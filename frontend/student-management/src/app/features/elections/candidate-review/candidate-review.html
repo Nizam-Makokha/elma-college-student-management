@@ -1,0 +1,266 @@
+
+<div class="candidate-review">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>Candidate Applications</h1>
+      <p>Review, approve or reject student election applications.</p>
+    </div>
+
+    <button class="refresh-btn"
+            (click)="refreshApplications()"
+            [disabled]="loading">
+      <span>↻</span> Refresh
+    </button>
+  </div>
+
+  <!-- Statistics -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon total">📋</div>
+      <div>
+        <h3>{{ applications.length }}</h3>
+        <p>Total Applications</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon pending">⏳</div>
+      <div>
+        <h3>{{ pendingCount }}</h3>
+        <p>Pending Review</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon approved">✓</div>
+      <div>
+        <h3>{{ approvedCount }}</h3>
+        <p>Approved</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon rejected">✕</div>
+      <div>
+        <h3>{{ rejectedCount }}</h3>
+        <p>Rejected</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Notifications -->
+  <div class="alert success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="alert error" *ngIf="errorMessage && !showRejectModal">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Applications Section -->
+  <div class="applications-card">
+
+    <div class="section-header">
+      <div>
+        <h2>Submitted Applications</h2>
+        <p>Review student nominations for available positions.</p>
+      </div>
+
+      <div class="filter-control">
+        <label for="statusFilter">Filter by status</label>
+
+        <select id="statusFilter"
+                [(ngModel)]="selectedStatus"
+                (ngModelChange)="onStatusChange()">
+
+          <option value="ALL">All Applications</option>
+          <option value="PENDING">Pending</option>
+          <option value="APPROVED">Approved</option>
+          <option value="REJECTED">Rejected</option>
+          <option value="WITHDRAWN">Withdrawn</option>
+
+        </select>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading" *ngIf="loading">
+      Loading candidate applications...
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state"
+         *ngIf="!loading && filteredApplications.length === 0">
+
+      <div class="empty-icon">📭</div>
+
+      <h3>No applications found</h3>
+
+      <p>
+        There are currently no applications matching your selected filter.
+      </p>
+
+    </div>
+
+    <!-- Applications Table -->
+    <div class="table-wrapper"
+         *ngIf="!loading && filteredApplications.length > 0">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Election</th>
+            <th>Position</th>
+            <th>Manifesto</th>
+            <th>Submitted</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let application of filteredApplications">
+
+            <td>
+              <div class="candidate-info">
+                <strong>{{ application.student_name }}</strong>
+                <small>
+                  {{ application.admission_number }}
+                </small>
+              </div>
+            </td>
+
+            <td>
+              {{ application.election_title }}
+            </td>
+
+            <td>
+              <span class="position-label">
+                {{ application.position_title }}
+              </span>
+            </td>
+
+            <td>
+              <div class="manifesto"
+                   [title]="application.manifesto">
+                {{ application.manifesto }}
+              </div>
+            </td>
+
+            <td>
+              {{ application.submitted_at | date:'mediumDate' }}
+            </td>
+
+            <td>
+              <span class="status"
+                    [ngClass]="application.status.toLowerCase()">
+                {{ application.status }}
+              </span>
+            </td>
+
+            <td>
+              <div class="action-buttons"
+                   *ngIf="application.status === 'PENDING'">
+
+                <button class="approve-btn"
+                        (click)="approveApplication(application)"
+                        [disabled]="processing">
+                  Approve
+                </button>
+
+                <button class="reject-btn"
+                        (click)="openRejectModal(application)"
+                        [disabled]="processing">
+                  Reject
+                </button>
+
+              </div>
+
+              <span class="reviewed-label"
+                    *ngIf="application.status !== 'PENDING'">
+                Reviewed
+              </span>
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+  <!-- Rejection Modal -->
+  <div class="modal-backdrop" *ngIf="showRejectModal">
+
+    <div class="modal">
+
+      <div class="modal-header">
+        <h2>Reject Application</h2>
+
+        <button class="close-btn"
+                (click)="closeRejectModal()"
+                [disabled]="processing">
+          ×
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        <p>
+          You are rejecting the application of
+          <strong>{{ selectedApplication?.student_name }}</strong>
+          for
+          <strong>{{ selectedApplication?.position_title }}</strong>.
+        </p>
+
+        <label for="rejectionReason">
+          Reason for rejection
+        </label>
+
+        <textarea
+          id="rejectionReason"
+          [(ngModel)]="rejectionReason"
+          rows="5"
+          placeholder="Explain why this application is being rejected...">
+        </textarea>
+
+        <div class="modal-error"
+             *ngIf="errorMessage">
+          {{ errorMessage }}
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button class="cancel-btn"
+                (click)="closeRejectModal()"
+                [disabled]="processing">
+          Cancel
+        </button>
+
+        <button class="confirm-reject-btn"
+                (click)="rejectApplication()"
+                [disabled]="processing || !rejectionReason.trim()">
+
+          {{ processing ? 'Processing...' : 'Confirm Rejection' }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

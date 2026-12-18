@@ -1,0 +1,217 @@
+
+<div class="election-form-container">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2>{{ isEditMode ? 'Edit Election' : 'Create New Election' }}</h2>
+      <p>
+        {{ isEditMode
+          ? 'Update the election information and schedule.'
+          : 'Set up a new student council election.' }}
+      </p>
+    </div>
+
+    <button type="button" class="btn-back" (click)="cancel()">
+      ← Back to Elections
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-message" *ngIf="loading">
+    Loading election details...
+  </div>
+
+  <form
+    *ngIf="!loading"
+    (ngSubmit)="onSubmit()"
+    #electionForm="ngForm"
+    class="election-form"
+  >
+
+    <!-- Basic Information -->
+    <section class="form-section">
+
+      <div class="section-heading">
+        <div class="section-icon">01</div>
+        <div>
+          <h3>Election Information</h3>
+          <p>Enter the basic details of the election.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-group full-width">
+          <label for="title">Election Title *</label>
+
+          <input
+            type="text"
+            id="title"
+            name="title"
+            [(ngModel)]="election.title"
+            placeholder="e.g. Elma College Student Council Election 2027"
+            required
+            maxlength="255"
+          />
+        </div>
+
+        <div class="form-group full-width">
+          <label for="description">Election Description</label>
+
+          <textarea
+            id="description"
+            name="description"
+            [(ngModel)]="election.description"
+            rows="4"
+            placeholder="Provide a brief description of this election..."
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="academic_year">Academic Year *</label>
+
+          <input
+            type="text"
+            id="academic_year"
+            name="academic_year"
+            [(ngModel)]="election.academic_year"
+            placeholder="e.g. 2026/2027"
+            required
+          />
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Nomination Schedule -->
+    <section class="form-section">
+
+      <div class="section-heading">
+        <div class="section-icon">02</div>
+        <div>
+          <h3>Nomination Period</h3>
+          <p>Define when students can submit their applications.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="nomination_start">
+            Nomination Opening *
+          </label>
+
+          <input
+            type="datetime-local"
+            id="nomination_start"
+            name="nomination_start"
+            [(ngModel)]="election.nomination_start"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="nomination_end">
+            Nomination Closing *
+          </label>
+
+          <input
+            type="datetime-local"
+            id="nomination_end"
+            name="nomination_end"
+            [(ngModel)]="election.nomination_end"
+            required
+          />
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Voting Schedule -->
+    <section class="form-section">
+
+      <div class="section-heading">
+        <div class="section-icon">03</div>
+        <div>
+          <h3>Voting Period</h3>
+          <p>Define when eligible students can cast their votes.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="voting_start">
+            Voting Opening *
+          </label>
+
+          <input
+            type="datetime-local"
+            id="voting_start"
+            name="voting_start"
+            [(ngModel)]="election.voting_start"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="voting_end">
+            Voting Closing *
+          </label>
+
+          <input
+            type="datetime-local"
+            id="voting_end"
+            name="voting_end"
+            [(ngModel)]="election.voting_end"
+            required
+          />
+        </div>
+
+      </div>
+
+      <div class="schedule-note">
+        <strong>Scheduling reminder:</strong>
+        Nominations must close before voting begins.
+        Voting must close after it opens.
+      </div>
+
+    </section>
+
+    <!-- Notifications -->
+    <div class="alert alert-success" *ngIf="successMessage">
+      ✓ {{ successMessage }}
+    </div>
+
+    <div class="alert alert-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Actions -->
+    <div class="form-actions">
+
+      <button
+        type="button"
+        class="btn-cancel"
+        (click)="cancel()"
+        [disabled]="submitting"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="submit"
+        class="btn-submit"
+        [disabled]="submitting || electionForm.invalid"
+      >
+        {{ submitting
+          ? 'Saving...'
+          : (isEditMode ? 'Update Election' : 'Create Election') }}
+      </button>
+
+    </div>
+
+  </form>
+
+</div>

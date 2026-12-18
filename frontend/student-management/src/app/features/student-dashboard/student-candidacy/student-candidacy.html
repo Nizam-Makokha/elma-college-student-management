@@ -1,0 +1,135 @@
+<div class="page-container">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">STUDENT PORTAL</span>
+      <h1>Student Candidacy</h1>
+      <p>Apply to represent fellow students in the student council.</p>
+    </div>
+  </div>
+
+  <div class="alert success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="alert error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <section class="content-card">
+    <div class="section-heading">
+      <div>
+        <h2>Submit Candidacy Application</h2>
+        <p>Choose an open election and the position you wish to contest.</p>
+      </div>
+      <span class="status-indicator">Nominations open</span>
+    </div>
+
+    <div *ngIf="loading" class="loading">
+      Loading available elections...
+    </div>
+
+    <div *ngIf="!loading && elections.length === 0" class="empty-state">
+      <h3>No open nominations</h3>
+      <p>There are currently no elections accepting applications.</p>
+    </div>
+
+    <form *ngIf="elections.length > 0" (ngSubmit)="submitApplication()">
+      <div class="form-group">
+        <label for="election">Select Election</label>
+        <select
+          id="election"
+          name="election"
+          [(ngModel)]="selectedElection"
+          (change)="loadPositions()"
+          required>
+          <option value="">Choose an election</option>
+          <option *ngFor="let election of elections" [value]="election.id">
+            {{ election.title }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="position">Position</label>
+        <select
+          id="position"
+          name="position"
+          [(ngModel)]="selectedPosition"
+          [disabled]="!selectedElection || positions.length === 0"
+          required>
+          <option value="">Choose a position</option>
+          <option *ngFor="let position of positions" [value]="position.id">
+            {{ position.title }}
+          </option>
+        </select>
+
+        <small *ngIf="selectedElection && positions.length === 0">
+          No active positions are available for this election.
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="manifesto">Your Manifesto</label>
+        <textarea
+          id="manifesto"
+          name="manifesto"
+          [(ngModel)]="manifesto"
+          rows="6"
+          maxlength="3000"
+          placeholder="Explain your goals, priorities and plans if elected..."
+          required>
+        </textarea>
+        <small>{{ manifesto.length }} / 3000 characters</small>
+      </div>
+
+      <button
+        type="submit"
+        class="primary-btn"
+        [disabled]="submitting || !selectedElection || !selectedPosition">
+        {{ submitting ? 'Submitting...' : 'Submit Application' }}
+      </button>
+    </form>
+  </section>
+
+  <section class="content-card">
+    <div class="section-heading">
+      <div>
+        <h2>My Applications</h2>
+        <p>Track the progress of your candidacy applications.</p>
+      </div>
+    </div>
+
+    <div *ngIf="applications.length === 0" class="empty-state">
+      <p>You have not submitted any candidacy applications yet.</p>
+    </div>
+
+    <div class="table-wrapper" *ngIf="applications.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>Election</th>
+            <th>Position</th>
+            <th>Date Submitted</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let application of applications">
+            <td>{{ application.election_title }}</td>
+            <td>{{ application.position_title }}</td>
+            <td>{{ application.submitted_at | date:'mediumDate' }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(application.status)">
+                {{ application.status }}
+              </span>
+              <small class="rejection-reason"
+                *ngIf="application.status === 'REJECTED' && application.rejection_reason">
+                {{ application.rejection_reason }}
+              </small>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

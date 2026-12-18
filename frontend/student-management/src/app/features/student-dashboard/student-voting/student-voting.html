@@ -1,0 +1,158 @@
+<div class="page-container">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">ELMA COLLEGE</span>
+      <h1>Student Voting</h1>
+      <p>Choose your preferred candidates and participate in the election.</p>
+    </div>
+  </div>
+
+  <div class="alert success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="alert error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <section class="content-card">
+    <h2>Select Election</h2>
+
+    <div *ngIf="loading" class="loading">
+      Checking available elections...
+    </div>
+
+    <div *ngIf="!loading && elections.length === 0" class="empty-state">
+      <h3>No active voting period</h3>
+      <p>There are currently no elections open for voting.</p>
+    </div>
+
+    <div class="form-group" *ngIf="elections.length > 0">
+      <label for="election">Election</label>
+      <select
+        id="election"
+        name="election"
+        [(ngModel)]="selectedElection"
+        (change)="selectElection()">
+        <option value="">Choose an election</option>
+        <option *ngFor="let election of elections" [value]="election.id">
+          {{ election.title }}
+        </option>
+      </select>
+    </div>
+  </section>
+
+  <section class="content-card" *ngIf="eligibility">
+    <h2>Voter Eligibility</h2>
+
+    <div class="eligibility-grid">
+      <div class="eligibility-item">
+        <span>Registration</span>
+        <strong [class.good]="eligibility.is_registered">
+          {{ eligibility.is_registered ? 'Registered' : 'Not registered' }}
+        </strong>
+      </div>
+
+      <div class="eligibility-item">
+        <span>Eligibility</span>
+        <strong [class.good]="eligibility.is_eligible">
+          {{ eligibility.is_eligible ? 'Eligible' : 'Not eligible' }}
+        </strong>
+      </div>
+
+      <div class="eligibility-item">
+        <span>Voting status</span>
+        <strong [class.good]="!eligibility.has_voted">
+          {{ eligibility.has_voted ? 'Already voted' : 'Not yet voted' }}
+        </strong>
+      </div>
+    </div>
+
+    <div class="eligibility-message"
+      [class.eligible]="eligibility.can_vote_now">
+      <span *ngIf="eligibility.can_vote_now">
+        You are eligible to vote. Make your selections below.
+      </span>
+      <span *ngIf="!eligibility.can_vote_now">
+        You cannot vote in this election at the moment.
+      </span>
+    </div>
+  </section>
+
+  <section class="content-card"
+    *ngIf="selectedElection && eligibility?.can_vote_now">
+
+    <div class="section-heading">
+      <div>
+        <h2>Election Ballot</h2>
+        <p>Select one candidate for each active position.</p>
+      </div>
+      <span class="ballot-label">Private ballot</span>
+    </div>
+
+    <div *ngIf="positions.length === 0" class="empty-state">
+      No active election positions are available.
+    </div>
+
+    <div class="position-card" *ngFor="let position of positions">
+      <div class="position-heading">
+        <h3>{{ position.title }}</h3>
+        <p>{{ position.description }}</p>
+      </div>
+
+      <div class="candidate-list">
+        <label
+          class="candidate-option"
+          *ngFor="let candidate of candidatesForPosition(position.id)">
+
+          <input
+            type="radio"
+            [name]="'position-' + position.id"
+            [value]="candidate.id"
+            [checked]="selections.find(s => s.position === position.id)?.candidate === candidate.id"
+            (change)="selectCandidate(position.id, candidate.id)">
+
+          <div class="candidate-information">
+            <strong>{{ candidate.student_name }}</strong>
+            <span>Admission No: {{ candidate.admission_number }}</span>
+            <p>{{ candidate.manifesto }}</p>
+          </div>
+        </label>
+
+        <p class="no-candidates"
+          *ngIf="candidatesForPosition(position.id).length === 0">
+          No approved candidates are available for this position.
+        </p>
+      </div>
+    </div>
+
+    <div class="ballot-actions" *ngIf="positions.length > 0">
+      <button
+        class="primary-btn"
+        (click)="openConfirmation()"
+        [disabled]="submitting">
+        Review My Vote
+      </button>
+    </div>
+  </section>
+
+  <div class="confirmation-overlay" *ngIf="confirmationVisible">
+    <div class="confirmation-modal">
+      <div class="confirmation-icon">!</div>
+      <h2>Confirm Your Vote</h2>
+      <p>
+        Are you sure you want to submit your selections?
+        Once submitted, your vote cannot be changed.
+      </p>
+
+      <div class="confirmation-actions">
+        <button class="secondary-btn" (click)="cancelConfirmation()">
+          Go Back
+        </button>
+        <button class="primary-btn" (click)="castVote()">
+          Confirm and Submit
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

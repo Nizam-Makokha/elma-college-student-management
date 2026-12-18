@@ -1,0 +1,218 @@
+
+<div class="page-container">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>Election Details</h1>
+      <p>View and manage election information.</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="goBack()">
+        ← Back to Elections
+      </button>
+
+      <button
+        class="btn btn-primary"
+        *ngIf="election"
+        (click)="editElection()">
+        Edit Election
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Loading election details...</p>
+  </div>
+
+  <!-- Error -->
+  <div class="alert alert-error" *ngIf="errorMessage">
+    {{ errorMessage }}
+    <button class="btn btn-secondary" (click)="refresh()"
+      *ngIf="election">
+      Retry
+    </button>
+  </div>
+
+  <!-- Election Information -->
+  <ng-container *ngIf="election && !loading">
+
+    <!-- Election Overview -->
+    <div class="election-card">
+
+      <div class="card-header">
+        <div>
+          <span class="section-label">ELECTION OVERVIEW</span>
+          <h2>{{ election.title }}</h2>
+          <p class="academic-year">
+            Academic Year: {{ election.academic_year || 'Not specified' }}
+          </p>
+        </div>
+
+        <span
+          class="status-badge"
+          [ngClass]="getStatusClass(election.status)">
+          {{ formatStatus(election.status) }}
+        </span>
+      </div>
+
+      <div class="card-body">
+
+        <div class="description-section">
+          <h3>Description</h3>
+          <p>
+            {{ election.description || 'No election description provided.' }}
+          </p>
+        </div>
+
+        <div class="details-grid">
+
+          <div class="detail-item">
+            <span class="detail-label">Election ID</span>
+            <strong>#{{ election.id }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Current Status</span>
+            <strong>{{ formatStatus(election.status) }}</strong>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Election Timeline -->
+    <div class="election-card">
+
+      <div class="card-title">
+        <div>
+          <h3>Election Timeline</h3>
+          <p>Important election dates and deadlines.</p>
+        </div>
+      </div>
+
+      <div class="timeline-grid">
+
+        <div class="timeline-item">
+          <div class="timeline-icon nomination">
+            N
+          </div>
+
+          <div>
+            <span class="detail-label">Nominations Start</span>
+            <strong>
+              {{ election.nomination_start | date:'medium' }}
+            </strong>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-icon nomination">
+            N
+          </div>
+
+          <div>
+            <span class="detail-label">Nominations End</span>
+            <strong>
+              {{ election.nomination_end | date:'medium' }}
+            </strong>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-icon voting">
+            V
+          </div>
+
+          <div>
+            <span class="detail-label">Voting Starts</span>
+            <strong>
+              {{ election.voting_start | date:'medium' }}
+            </strong>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-icon voting">
+            V
+          </div>
+
+          <div>
+            <span class="detail-label">Voting Ends</span>
+            <strong>
+              {{ election.voting_end | date:'medium' }}
+            </strong>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Management Actions -->
+    <div class="election-card">
+
+      <div class="card-title">
+        <div>
+          <h3>Election Management</h3>
+          <p>Access the different election management sections.</p>
+        </div>
+      </div>
+
+      <div class="management-grid">
+
+        <button class="management-action"
+          (click)="managePositions()">
+
+          <span class="action-icon">♟</span>
+
+          <span>
+            <strong>Manage Positions</strong>
+            <small>Create and manage election positions.</small>
+          </span>
+
+          <span class="arrow">→</span>
+        </button>
+
+        <button class="management-action"
+          [routerLink]="['/elections/applications']">
+
+          <span class="action-icon">📋</span>
+
+          <span>
+            <strong>Candidate Applications</strong>
+            <small>Review and manage candidate applications.</small>
+          </span>
+
+          <span class="arrow">→</span>
+        </button>
+
+        <button class="management-action"
+          [routerLink]="['/elections']">
+
+          <span class="action-icon">🗳</span>
+
+          <span>
+            <strong>All Elections</strong>
+            <small>Return to the elections dashboard.</small>
+          </span>
+
+          <span class="arrow">→</span>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Refresh -->
+    <div class="footer-actions">
+      <button class="btn btn-secondary" (click)="refresh()">
+        ↻ Refresh Details
+      </button>
+    </div>
+
+  </ng-container>
+
+</div>

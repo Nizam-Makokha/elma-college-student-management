@@ -1,0 +1,152 @@
+
+<div class="results-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Election Results</h1>
+      <p>View official voting results for college elections.</p>
+    </div>
+
+    <button
+      class="refresh-btn"
+      (click)="refreshResults()"
+      [disabled]="loadingResults || !selectedElectionId">
+      <span>↻</span> Refresh Results
+    </button>
+  </div>
+
+  <div class="filter-card">
+    <label for="electionSelect">Select Election</label>
+
+    <select
+      id="electionSelect"
+      [(ngModel)]="selectedElectionId"
+      (ngModelChange)="onElectionChange()"
+      [disabled]="loadingElections">
+
+      <option [ngValue]="null">Select an election</option>
+
+      <option
+        *ngFor="let election of elections"
+        [ngValue]="election.id">
+        {{ election.title }}
+      </option>
+
+    </select>
+  </div>
+
+  <div class="loading-state" *ngIf="loadingElections || loadingResults">
+    <div class="spinner"></div>
+    <p>Loading election results...</p>
+  </div>
+
+  <div class="alert info-alert" *ngIf="infoMessage">
+    <strong>Information</strong>
+    <p>{{ infoMessage }}</p>
+  </div>
+
+  <div class="alert error-alert" *ngIf="errorMessage">
+    <strong>Unable to load results</strong>
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <ng-container *ngIf="results && !loadingResults">
+
+    <div class="results-summary">
+      <div>
+        <span class="summary-label">Election</span>
+        <h2>{{ results.election_title }}</h2>
+      </div>
+
+      <span class="status-badge">
+        {{ results.status.replace('_', ' ') }}
+      </span>
+    </div>
+
+    <div class="empty-state"
+      *ngIf="results.positions.length === 0">
+      <h3>No results available</h3>
+      <p>There are currently no position results for this election.</p>
+    </div>
+
+    <div
+      class="position-card"
+      *ngFor="let position of results.positions; trackBy: trackByPosition">
+
+      <div class="position-header">
+        <div>
+          <span class="section-label">Election Position</span>
+          <h2>{{ position.position_title }}</h2>
+        </div>
+
+        <div class="total-votes">
+          <strong>{{ position.total_votes }}</strong>
+          <span>Total Votes</span>
+        </div>
+      </div>
+
+      <div class="winner-panel" *ngIf="getWinner(position) as winner">
+        <div class="winner-icon">★</div>
+
+        <div>
+          <span>Leading Candidate</span>
+          <h3>{{ winner.candidate_name }}</h3>
+          <p>
+            {{ winner.votes }} votes
+            ({{ winner.percentage | number:'1.1-2' }}%)
+          </p>
+        </div>
+      </div>
+
+      <div class="candidate-results"
+        *ngIf="position.candidates.length > 0">
+
+        <h3>Candidate Performance</h3>
+
+        <div class="candidate-row"
+          *ngFor="let candidate of position.candidates; trackBy: trackByCandidate">
+
+          <div class="candidate-info">
+            <div>
+              <strong>{{ candidate.candidate_name }}</strong>
+              <span>{{ candidate.votes }} votes</span>
+            </div>
+
+            <strong>
+              {{ candidate.percentage | number:'1.1-2' }}%
+            </strong>
+          </div>
+
+          <div class="progress-track">
+            <div
+              class="progress-fill"
+              [style.width.%]="candidate.percentage">
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="empty-candidates"
+        *ngIf="position.candidates.length === 0">
+        No candidate results are available for this position.
+      </div>
+
+    </div>
+
+    <div class="results-footer">
+      <p>
+        Results are displayed according to the election records
+        returned by the system.
+      </p>
+    </div>
+
+  </ng-container>
+
+  <div class="empty-state"
+    *ngIf="!loadingElections && elections.length === 0 && !errorMessage">
+    <h3>No elections found</h3>
+    <p>Create an election before viewing its results.</p>
+  </div>
+
+</div>

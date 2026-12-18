@@ -1,0 +1,65 @@
+<div class="page-container">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">ELMA COLLEGE</span>
+      <h1>Student Elections</h1>
+      <p>View student council elections, important dates and election progress.</p>
+    </div>
+
+    <button class="refresh-btn" (click)="loadElections()">
+      Refresh
+    </button>
+  </div>
+
+  <div class="alert error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    Loading elections...
+  </div>
+
+  <div *ngIf="!loading && elections.length === 0" class="empty-state">
+    <h3>No elections available</h3>
+    <p>Election information will appear here when it becomes available.</p>
+  </div>
+
+  <div class="election-grid" *ngIf="!loading && elections.length > 0">
+    <article class="election-card" *ngFor="let election of elections">
+      <div class="card-top">
+        <span class="election-icon">EC</span>
+        <span class="status-badge" [ngClass]="getStatusClass(election.status)">
+          {{ getStatusLabel(election.status) }}
+        </span>
+      </div>
+
+      <h2>{{ election.title }}</h2>
+      <p class="description">
+        {{ election.description || 'Student council election.' }}
+      </p>
+
+      <div class="academic-year">
+        Academic year: {{ election.academic_year || 'Not specified' }}
+      </div>
+
+      <div class="date-section">
+        <div class="date-item">
+          <span class="date-label">Nominations</span>
+          <strong>{{ election.nomination_start | date:'mediumDate' }}</strong>
+          <small>to {{ election.nomination_end | date:'mediumDate' }}</small>
+        </div>
+
+        <div class="date-item">
+          <span class="date-label">Voting period</span>
+          <strong>{{ election.voting_start | date:'mediumDate' }}</strong>
+          <small>to {{ election.voting_end | date:'mediumDate' }}</small>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <span>Election #{{ election.id }}</span>
+        <span>{{ getStatusLabel(election.status) }}</span>
+      </div>
+    </article>
+  </div>
+</div>

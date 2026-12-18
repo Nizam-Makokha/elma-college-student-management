@@ -1,0 +1,302 @@
+
+<div class="election-page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+
+    <div>
+      <span class="page-eyebrow">ELMA COLLEGE / ADMINISTRATION</span>
+      <h1>Election Management</h1>
+      <p>Manage elections, nominations and voting activities.</p>
+    </div>
+
+    <button class="refresh-btn"
+            type="button"
+            (click)="refreshElections()"
+            [disabled]="isLoading">
+      <span>↻</span> Refresh
+    </button>
+
+  </div>
+
+
+  <!-- SUMMARY CARDS -->
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon total-icon">▤</div>
+      <div>
+        <span>Total Elections</span>
+        <h2>{{ elections.length }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon nomination-icon">✎</div>
+      <div>
+        <span>Nominations Open</span>
+        <h2>
+          {{ elections.filter(e => e.status === 'NOMINATIONS_OPEN').length }}
+        </h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon voting-icon">✓</div>
+      <div>
+        <span>Voting Open</span>
+        <h2>
+          {{ elections.filter(e => e.status === 'VOTING_OPEN').length }}
+        </h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon completed-icon">★</div>
+      <div>
+        <span>Completed</span>
+        <h2>
+          {{ elections.filter(e => e.status === 'RESULTS_PUBLISHED').length }}
+        </h2>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- ELECTION CONTENT -->
+  <div class="content-card">
+
+    <div class="section-header">
+
+      <div>
+        <h2>All Elections</h2>
+        <p>View and monitor college elections.</p>
+      </div>
+
+      <span class="record-count">
+        {{ filteredElections.length }} records
+      </span>
+
+    </div>
+
+
+    <!-- SEARCH AND FILTER -->
+    <div class="filter-section">
+
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+
+        <input
+          type="text"
+          placeholder="Search by election title or academic year..."
+          [value]="searchTerm"
+          (input)="onSearchChange($any($event.target).value)"
+        />
+      </div>
+
+      <div class="status-filter">
+
+        <label for="statusFilter">Filter by status</label>
+
+        <select
+          id="statusFilter"
+          [value]="selectedStatus"
+          (change)="onStatusChange($any($event.target).value)"
+        >
+          <option value="ALL">All Statuses</option>
+          <option value="DRAFT">Draft</option>
+          <option value="NOMINATIONS_OPEN">Nominations Open</option>
+          <option value="NOMINATIONS_CLOSED">Nominations Closed</option>
+          <option value="VOTING_OPEN">Voting Open</option>
+          <option value="VOTING_CLOSED">Voting Closed</option>
+          <option value="RESULTS_PUBLISHED">Results Published</option>
+          <option value="CANCELLED">Cancelled</option>
+        </select>
+
+      </div>
+
+    </div>
+
+
+    <!-- LOADING -->
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <p>Loading elections...</p>
+    </div>
+
+
+    <!-- ERROR -->
+    <div class="error-message" *ngIf="errorMessage">
+
+      <span>⚠</span>
+
+      <div>
+        <strong>Unable to load elections</strong>
+        <p>{{ errorMessage }}</p>
+      </div>
+
+      <button type="button" (click)="refreshElections()">
+        Retry
+      </button>
+
+    </div>
+
+
+    <!-- ELECTION TABLE -->
+    <div class="table-container"
+         *ngIf="!isLoading && !errorMessage && paginatedElections.length > 0">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>ELECTION</th>
+            <th>ACADEMIC YEAR</th>
+            <th>NOMINATION PERIOD</th>
+            <th>VOTING PERIOD</th>
+            <th>POSITIONS</th>
+            <th>STATUS</th>
+            <th>ACTION</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let election of paginatedElections">
+
+            <td>
+              <div class="election-title">
+                <strong>{{ election.title }}</strong>
+                <small>
+                  Election #{{ election.id }}
+                </small>
+              </div>
+            </td>
+
+            <td>
+              {{ election.academic_year || '—' }}
+            </td>
+
+            <td>
+              <div class="date-cell">
+                <strong>
+                  {{ election.nomination_start | date:'dd MMM yyyy' }}
+                </strong>
+                <small>
+                  to {{ election.nomination_end | date:'dd MMM yyyy' }}
+                </small>
+              </div>
+            </td>
+
+            <td>
+              <div class="date-cell">
+                <strong>
+                  {{ election.voting_start | date:'dd MMM yyyy' }}
+                </strong>
+                <small>
+                  to {{ election.voting_end | date:'dd MMM yyyy' }}
+                </small>
+              </div>
+            </td>
+
+            <td>
+              <span class="position-count">
+                {{ election.positions?.length || 0 }}
+              </span>
+            </td>
+
+            <td>
+              <span class="status-badge"
+                    [ngClass]="getStatusClass(election.status)">
+                {{ getStatusLabel(election.status) }}
+              </span>
+            </td>
+
+            <td>
+              <a
+                class="view-btn"
+                [routerLink]="['/elections', election.id]"
+              >
+                View Details →
+              </a>
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+    <!-- EMPTY STATE -->
+    <div class="empty-state"
+         *ngIf="!isLoading && !errorMessage && filteredElections.length === 0">
+
+      <div class="empty-icon">▤</div>
+
+      <h3>No elections found</h3>
+
+      <p>
+        There are no elections matching your search or selected filter.
+      </p>
+
+      <button
+        type="button"
+        *ngIf="searchTerm || selectedStatus !== 'ALL'"
+        (click)="onSearchChange(''); onStatusChange('ALL')"
+      >
+        Clear Filters
+      </button>
+
+    </div>
+
+
+    <!-- PAGINATION -->
+    <div class="pagination-section"
+         *ngIf="!isLoading && !errorMessage && filteredElections.length > 0">
+
+      <div class="pagination-info">
+        Showing
+        <strong>{{ startRecord }}–{{ endRecord }}</strong>
+        of
+        <strong>{{ filteredElections.length }}</strong>
+        elections
+      </div>
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          (click)="changePage(currentPage - 1)"
+          [disabled]="currentPage === 1"
+        >
+          Previous
+        </button>
+
+        <button
+          type="button"
+          *ngFor="let page of pageNumbers"
+          [class.active]="currentPage === page"
+          (click)="changePage(page)"
+        >
+          {{ page }}
+        </button>
+
+        <button
+          type="button"
+          (click)="changePage(currentPage + 1)"
+          [disabled]="currentPage === totalPages"
+        >
+          Next
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

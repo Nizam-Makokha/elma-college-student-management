@@ -1,0 +1,348 @@
+:host {
+  display: block;
+  color: #263238;
+}
+
+.page-container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 28px;
+}
+
+.page-heading {
+  margin-bottom: 26px;
+}
+
+.eyebrow {
+  color: #16845b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+h1 {
+  margin: 8px 0;
+  font-size: 28px;
+  font-weight: 750;
+}
+
+.page-heading p {
+  color: #718096;
+  font-size: 14px;
+}
+
+.content-card {
+  background: #fff;
+  border: 1px solid #e5ece7;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 22px;
+  box-shadow: 0 3px 12px rgba(25, 55, 40, 0.04);
+}
+
+.content-card h2 {
+  font-size: 18px;
+  margin: 0 0 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.form-group select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce5df;
+  border-radius: 7px;
+  background: #fff;
+  font-size: 14px;
+}
+
+.form-group select:focus {
+  outline: none;
+  border-color: #16845b;
+}
+
+.eligibility-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.eligibility-item {
+  background: #f6f9f7;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.eligibility-item span,
+.eligibility-item strong {
+  display: block;
+}
+
+.eligibility-item span {
+  font-size: 12px;
+  color: #77838b;
+  margin-bottom: 8px;
+}
+
+.eligibility-item strong {
+  font-size: 14px;
+  color: #b42318;
+}
+
+.eligibility-item strong.good {
+  color: #187044;
+}
+
+.eligibility-message {
+  margin-top: 16px;
+  padding: 13px;
+  border-radius: 7px;
+  background: #fff4d8;
+  color: #956600;
+  font-size: 13px;
+}
+
+.eligibility-message.eligible {
+  background: #e5f5ec;
+  color: #176b43;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  margin-bottom: 5px;
+}
+
+.section-heading p {
+  color: #718096;
+  font-size: 13px;
+  margin: 0;
+}
+
+.ballot-label {
+  color: #147b55;
+  background: #e7f5ed;
+  border-radius: 20px;
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.position-card {
+  border: 1px solid #e5ece7;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.position-heading {
+  padding: 17px;
+  background: #f6f9f7;
+}
+
+.position-heading h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.position-heading p {
+  margin: 0;
+  color: #718096;
+  font-size: 12px;
+}
+
+.candidate-list {
+  padding: 12px 17px;
+}
+
+.candidate-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 15px 5px;
+  border-bottom: 1px solid #edf0ee;
+  cursor: pointer;
+}
+
+.candidate-option:last-child {
+  border-bottom: none;
+}
+
+.candidate-option input {
+  margin-top: 4px;
+  accent-color: #147b55;
+  width: 17px;
+  height: 17px;
+}
+
+.candidate-information strong,
+.candidate-information span {
+  display: block;
+}
+
+.candidate-information strong {
+  font-size: 14px;
+}
+
+.candidate-information span {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #77838b;
+}
+
+.candidate-information p {
+  font-size: 12px;
+  color: #53645a;
+  line-height: 1.6;
+  margin: 9px 0 0;
+  white-space: pre-line;
+}
+
+.no-candidates {
+  color: #956600;
+  font-size: 13px;
+  padding: 12px 0;
+}
+
+.ballot-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.primary-btn,
+.secondary-btn {
+  border: none;
+  border-radius: 7px;
+  padding: 12px 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-btn {
+  background: #147b55;
+  color: #fff;
+}
+
+.primary-btn:hover {
+  background: #0f6344;
+}
+
+.primary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.secondary-btn {
+  background: #eef2ef;
+  color: #34443b;
+}
+
+.alert {
+  padding: 13px 16px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+.alert.success {
+  background: #e7f6ed;
+  color: #176b43;
+}
+
+.alert.error {
+  background: #fff0ef;
+  color: #b42318;
+}
+
+.loading,
+.empty-state {
+  padding: 30px 15px;
+  text-align: center;
+  color: #77838b;
+}
+
+.confirmation-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(20, 35, 28, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.confirmation-modal {
+  background: #fff;
+  width: 100%;
+  max-width: 430px;
+  border-radius: 13px;
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+}
+
+.confirmation-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e7f5ed;
+  color: #147b55;
+  font-size: 20px;
+  font-weight: 900;
+  margin: 0 auto 15px;
+}
+
+.confirmation-modal h2 {
+  margin-bottom: 10px;
+}
+
+.confirmation-modal p {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.confirmation-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+@media (max-width: 650px) {
+  .page-container {
+    padding: 16px;
+  }
+
+  .content-card {
+    padding: 17px;
+  }
+
+  .eligibility-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .confirmation-actions {
+    flex-direction: column;
+  }
+}

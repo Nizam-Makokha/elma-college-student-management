@@ -55,7 +55,18 @@ import { StudentClassAssignment } from './features/classrooms/student-class-assi
 
 //elections
 
-
+// Elections
+import { ElectionList } from './features/elections/election-list/election-list';
+import { ElectionForm } from './features/elections/election-form/election-form';
+import { ElectionDetail } from './features/elections/election-detail/election-detail';
+import { PositionManagement } from './features/elections/position-management/position-management';
+import { CandidateApplications } from './features/elections/candidate-applications/- candidate-applications';
+import { CandidateReview } from './features/elections/candidate-review/candidate-review';
+import { VoterRegistration } from'./features/elections/voter-registration/voter-registration';
+import { ElectionResults } from './features/elections/election-results/election-results';
+import { ElectionTurnout } from './features/elections/election-turnout/election-turnout';
+import { StudentCandidacy } from './features/student-dashboard/student-candidacy/student-candidacy';
+import { StudentVoting } from './features/student-dashboard/student-voting/student-voting';
 
 export const routes: Routes = [
 
@@ -293,6 +304,7 @@ export const routes: Routes = [
    //classrooms
 
   {
+
     path: 'classrooms',
     component: ClassList,
     canActivate: [authGuard],
@@ -326,6 +338,102 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: { roles: ['ADMIN', 'STAFF'] }
   },
+
+  // ==========================================
+// ELECTION MANAGEMENT
+// ==========================================
+
+{
+  path: 'elections/new',
+  component: ElectionForm,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN'] }
+},
+
+{
+  path: 'elections/applications',
+  component: CandidateApplications,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN', 'STAFF'] }
+},
+
+{
+  path: 'elections/:id/edit',
+  component: ElectionForm,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN'] }
+},
+
+{
+  path: 'elections/:id/positions',
+  component: PositionManagement,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN'] }
+},
+
+{
+  path: 'elections/:id',
+  component: ElectionDetail,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN', 'STAFF', 'STUDENT'] }
+},
+
+{
+  path: 'elections',
+  component: ElectionList,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN', 'STAFF', 'STUDENT'] }
+},
+
+{
+  path: 'elections/:id/applications',
+  component: CandidateApplications,
+  canActivate: [authGuard],
+  data: { roles: ['STUDENT'] }
+},
+
+{
+  path: 'elections/candidate-review',
+  component: CandidateReview,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN'] }
+},
+
+{
+  path: 'elections/voter-registration',
+  component: VoterRegistration,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN'] }
+},
+
+{
+  path: 'elections/results',
+  component: ElectionResults,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN', 'STAFF', 'STUDENT'] }
+},
+{
+  path: 'elections/turnout',
+  component: ElectionTurnout,
+  canActivate: [authGuard],
+  data: { roles: ['ADMIN', 'STAFF', 'STUDENT'] }
+},
+
+{
+  path: 'student-candidacy',
+  component: StudentCandidacy,
+  canActivate: [authGuard],
+  data: { roles: ['STUDENT'] }
+},
+{
+  path: 'student-voting',
+  component: StudentVoting,
+  canActivate: [authGuard],
+  data: { roles: ['STUDENT'] }
+},
+
+
+
 
   // ==========================================
   // UNKNOWN ROUTES

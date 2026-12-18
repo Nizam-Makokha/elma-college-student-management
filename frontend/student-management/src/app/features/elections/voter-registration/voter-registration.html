@@ -1,0 +1,168 @@
+
+<div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <h2>Voter Registration</h2>
+      <p>Manage voter registration and eligibility for college elections.</p>
+    </div>
+
+    <button class="btn btn-primary"
+            (click)="refreshRegistration()"
+            [disabled]="loading">
+      <i class="fas fa-sync-alt"></i>
+      Refresh Registration
+    </button>
+  </div>
+
+  <!-- Election information -->
+  <section class="election-info card">
+    <div>
+      <span class="info-label">Current Election</span>
+      <h3>{{ electionTitle }}</h3>
+    </div>
+
+    <span class="status-badge">
+      {{ electionStatus }}
+    </span>
+  </section>
+
+  <!-- Registration statistics -->
+  <section class="statistics-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <i class="fas fa-users"></i>
+      </div>
+      <div>
+        <p>Total Registered</p>
+        <h2>{{ totalRegistered }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <i class="fas fa-user-check"></i>
+      </div>
+      <div>
+        <p>Eligible Voters</p>
+        <h2>{{ eligibleVoters }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orange">
+        <i class="fas fa-user-plus"></i>
+      </div>
+      <div>
+        <p>New Registrations</p>
+        <h2>{{ newRegistrations }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon red">
+        <i class="fas fa-user-times"></i>
+      </div>
+      <div>
+        <p>Ineligible Voters</p>
+        <h2>{{ eligibleVoters }}</h2>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Registration action -->
+  <section class="card registration-panel">
+    <div>
+      <h3>Generate Voter Register</h3>
+      <p>
+        Register currently enrolled students who meet the
+        election eligibility requirements.
+      </p>
+    </div>
+
+    <button class="btn btn-primary"
+            (click)="registerVoters()"
+            [disabled]="loading">
+      <i class="fas fa-user-plus"></i>
+      Generate Register
+    </button>
+  </section>
+
+  <!-- Feedback -->
+  <div class="success-message" *ngIf="successMessage">
+    <i class="fas fa-check-circle"></i>
+    {{ successMessage }}
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage">
+    <i class="fas fa-exclamation-circle"></i>
+    {{ errorMessage }}
+  </div>
+
+  <!-- Voter search -->
+  <section class="card voter-table-section">
+
+    <div class="table-header">
+      <div>
+        <h3>Registered Voters</h3>
+        <p>View voter eligibility and participation status.</p>
+      </div>
+
+      <input
+        type="text"
+        class="form-control search-input"
+        placeholder="Search by student name or admission number..."
+        [(ngModel)]="searchTerm">
+    </div>
+
+    <div class="table-responsive">
+      <table class="voter-table">
+
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student Name</th>
+            <th>Admission Number</th>
+            <th>Eligibility</th>
+            <th>Voting Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let voter of filteredVoters; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ voter.student_name }}</td>
+            <td>{{ voter.admission_number }}</td>
+
+            <td>
+              <span class="badge"
+                    [class.eligible]="voter.is_eligible"
+                    [class.ineligible]="!voter.is_eligible">
+                {{ voter.is_eligible ? 'Eligible' : 'Ineligible' }}
+              </span>
+            </td>
+
+            <td>
+              <span class="badge"
+                    [class.voted]="voter.has_voted"
+                    [class.not-voted]="!voter.has_voted">
+                {{ voter.has_voted ? 'Voted' : 'Not Voted' }}
+              </span>
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && filteredVoters.length === 0">
+            <td colspan="5" class="empty-state">
+              No registered voters found.
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+  </section>
+
+</div>

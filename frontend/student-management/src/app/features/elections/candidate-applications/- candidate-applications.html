@@ -1,0 +1,184 @@
+
+<div class="candidate-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2>Candidate Application</h2>
+      <p>Apply for a position in the Elma College Student Council Election.</p>
+    </div>
+
+    <div class="header-icon">
+      <i class="bi bi-person-badge"></i>
+    </div>
+  </div>
+
+  <!-- Application Form -->
+  <div class="application-card">
+
+    <div class="card-heading">
+      <div>
+        <h3>Submit Your Application</h3>
+        <p>Complete the information below to contest for a position.</p>
+      </div>
+    </div>
+
+    <!-- Success Message -->
+    <div class="alert success-alert" *ngIf="successMessage">
+      <i class="bi bi-check-circle-fill"></i>
+      {{ successMessage }}
+    </div>
+
+    <!-- Error Message -->
+    <div class="alert error-alert" *ngIf="errorMessage">
+      <i class="bi bi-exclamation-circle-fill"></i>
+      {{ errorMessage }}
+    </div>
+
+    <div class="loading-message" *ngIf="loading">
+      <span class="spinner"></span>
+      Loading election information...
+    </div>
+
+    <form (ngSubmit)="submitApplication()" #applicationForm="ngForm">
+
+      <!-- Election Selection -->
+      <div class="form-group">
+
+        <label for="election">
+          Select Election <span>*</span>
+        </label>
+
+        <select
+          id="election"
+          name="election"
+          [(ngModel)]="selectedElection"
+          (ngModelChange)="loadPositions()"
+          required
+          [disabled]="loading || submitting">
+
+          <option [ngValue]="null">Choose an election</option>
+
+          <option
+            *ngFor="let election of elections"
+            [ngValue]="election.id">
+
+            {{ election.title }}
+
+          </option>
+
+        </select>
+
+        <small>
+          Only elections currently accepting nominations are displayed.
+        </small>
+
+      </div>
+
+      <!-- Position Selection -->
+      <div class="form-group">
+
+        <label for="position">
+          Select Position <span>*</span>
+        </label>
+
+        <select
+          id="position"
+          name="position"
+          [(ngModel)]="selectedPosition"
+          (ngModelChange)="clearMessages()"
+          required
+          [disabled]="!selectedElection || loading || submitting">
+
+          <option [ngValue]="null">Choose a position</option>
+
+          <option
+            *ngFor="let position of positions"
+            [ngValue]="position.id">
+
+            {{ position.title }}
+
+          </option>
+
+        </select>
+
+        <small>
+          You can apply for only one position per election.
+        </small>
+
+      </div>
+
+      <!-- Manifesto -->
+      <div class="form-group">
+
+        <label for="manifesto">
+          Your Manifesto <span>*</span>
+        </label>
+
+        <textarea
+          id="manifesto"
+          name="manifesto"
+          [(ngModel)]="manifesto"
+          (ngModelChange)="clearMessages()"
+          rows="7"
+          minlength="20"
+          maxlength="3000"
+          placeholder="Explain your vision, goals, leadership plans and how you intend to serve fellow students..."
+          required
+          [disabled]="submitting">
+        </textarea>
+
+        <div class="textarea-footer">
+          <small>Minimum 20 characters. Maximum 3,000 characters.</small>
+          <small>{{ manifesto.length }}/3000</small>
+        </div>
+
+      </div>
+
+      <!-- Application Notice -->
+      <div class="application-notice">
+        <i class="bi bi-info-circle"></i>
+
+        <div>
+          <strong>Important Notice</strong>
+          <p>
+            Ensure that your manifesto accurately represents your plans
+            and commitment to student leadership. Applications are subject
+            to review and approval by the election administrators.
+          </p>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="form-actions">
+
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="
+            submitting ||
+            loading ||
+            !selectedElection ||
+            !selectedPosition ||
+            manifesto.trim().length < 20
+          ">
+
+          <span *ngIf="!submitting">
+            <i class="bi bi-send"></i>
+            Submit Application
+          </span>
+
+          <span *ngIf="submitting">
+            <span class="button-spinner"></span>
+            Submitting...
+          </span>
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
